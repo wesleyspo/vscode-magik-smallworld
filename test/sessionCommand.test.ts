@@ -5,10 +5,10 @@ describe("session command construction", () => {
   it("builds a closed-image runalias command from gis_aliases", () => {
     const launch = buildSessionCommand(
       {
-        name: "cambridge-closed",
+        name: "gis-closed",
         kind: "alias",
         imageType: "closed",
-        aliasName: "cambridge_db",
+        aliasName: "gis_image",
         aliasFile: "C:/gis/config/gis_aliases",
         smallworldGis: "C:/gis",
         environmentBat: "C:/gis/config/environment.bat",
@@ -18,7 +18,7 @@ describe("session command construction", () => {
       { platform: "win32", env: {} },
     );
     expect(launch.command.replace(/\\/g, "/")).toContain("C:/gis/bin/x86/runalias.exe");
-    expect(launch.args).toEqual(["-a", "C:/gis/config/gis_aliases", "-e", "C:/gis/config/environment.bat", "cambridge_db", "-cli"]);
+    expect(launch.args).toEqual(["-a", "C:/gis/config/gis_aliases", "-e", "C:/gis/config/environment.bat", "gis_image", "-cli"]);
     expect(launch.env.SMALLWORLD_GIS).toBe("C:/gis");
   });
 
@@ -28,13 +28,13 @@ describe("session command construction", () => {
         name: "dev-open",
         kind: "alias",
         imageType: "open",
-        aliasName: "cambridge_db",
+        aliasName: "gis_image",
         executable: "runalias",
         smallworldGis: "/opt/gis",
       },
       { platform: "linux", env: {} },
     );
-    expect(launch.args).toContain("cambridge_db_open");
+    expect(launch.args).toContain("gis_image_open");
   });
 
   it("launches sw_magik_win32 and motif executables", () => {
@@ -54,26 +54,46 @@ describe("session command construction", () => {
   it("wraps custom Windows batch launchers and preserves cwd/env", () => {
     const launch = buildSessionCommand(
       {
-        name: "poweron-dev",
+        name: "app-dev",
         kind: "custom",
-        launcher: "D:/launchers/start_poweron_dev.bat",
+        launcher: "C:/gis/launchers/start_app_dev.bat",
         args: ["-cli"],
-        cwd: "D:/launchers",
-        env: { SW_GIS_ALIAS_FILE: "D:/launchers/gis_aliases" },
+        cwd: "C:/gis/launchers",
+        env: { SW_GIS_ALIAS_FILE: "C:/gis/launchers/gis_aliases" },
       },
       { platform: "win32", env: { PATH: "C:/Windows" } },
     );
     expect(launch.command).toBe("cmd.exe");
-    expect(launch.args).toEqual(["/d", "/s", "/c", "D:/launchers/start_poweron_dev.bat", "-cli"]);
-    expect(launch.cwd).toBe("D:/launchers");
-    expect(launch.env.SW_GIS_ALIAS_FILE).toBe("D:/launchers/gis_aliases");
-    expect(describeLaunchCommand(launch)).toContain("start_poweron_dev.bat");
+    expect(launch.args).toEqual(["/d", "/s", "/c", "C:/gis/launchers/start_app_dev.bat", "-cli"]);
+    expect(launch.cwd).toBe("C:/gis/launchers");
+    expect(launch.env.SW_GIS_ALIAS_FILE).toBe("C:/gis/launchers/gis_aliases");
+    expect(describeLaunchCommand(launch)).toContain("start_app_dev.bat");
+  });
+
+  it("chains envScript before the Smallworld launcher in the same shell", () => {
+    const launch = buildSessionCommand(
+      {
+        name: "gis-closed",
+        kind: "alias",
+        aliasName: "gis_image",
+        smallworldGis: "C:/gis",
+        executable: "runalias",
+        envScript: "C:/gis/config/environment.bat",
+        cli: true,
+      },
+      { platform: "win32", env: {} },
+    );
+    expect(launch.command).toBe("cmd.exe");
+    expect(launch.args[0]).toBe("/d");
+    expect(launch.args[3]).toContain("call C:/gis/config/environment.bat &&");
+    expect(launch.args[3]).toContain("runalias.exe");
+    expect(launch.args[3]).toContain("gis_image");
   });
 
   it("wraps PowerShell and shell launchers", () => {
-    const ps = buildSessionCommand({ name: "ps", kind: "custom", launcher: "C:/launchers/start.ps1" }, { platform: "win32", env: {} });
+    const ps = buildSessionCommand({ name: "ps", kind: "custom", launcher: "C:/gis/launchers/start.ps1" }, { platform: "win32", env: {} });
     expect(ps.command).toBe("powershell.exe");
-    const sh = buildSessionCommand({ name: "sh", kind: "custom", launcher: "/opt/launchers/start.sh" }, { platform: "linux", env: {} });
+    const sh = buildSessionCommand({ name: "sh", kind: "custom", launcher: "/opt/gis/launchers/start.sh" }, { platform: "linux", env: {} });
     expect(sh.command).toBe("bash");
   });
 });

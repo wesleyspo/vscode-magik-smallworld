@@ -11,6 +11,7 @@ export interface SessionProfile {
   aliasFile?: string;
   smallworldGis?: string;
   environmentBat?: string;
+  envScript?: string;
   executable?: MagikExecutable;
   cli?: boolean;
   extraArgs?: string[];

@@ -7,6 +7,8 @@ import type { WorkspaceIndexer } from "../indexer/workspaceIndexer";
 import type { SessionManager } from "../sessions/sessionManager";
 
 export class MethodFinderController {
+  lastHit: MethodFinderHit | undefined;
+
   constructor(
     private readonly indexer: WorkspaceIndexer,
     private readonly sessions: SessionManager,
@@ -32,8 +34,17 @@ export class MethodFinderController {
       { title: "Method Finder results", matchOnDescription: true, matchOnDetail: true },
     );
     if (picked) {
+      this.lastHit = picked.hit;
       await openHit(picked.hit);
     }
+  }
+
+  async jumpToLastHit(): Promise<boolean> {
+    if (!this.lastHit) {
+      return false;
+    }
+    await openHit(this.lastHit);
+    return true;
   }
 
   async openPanel(): Promise<void> {
@@ -45,6 +56,7 @@ export class MethodFinderController {
         await panel.webview.postMessage({ type: "results", hits });
       }
       if (message.type === "open" && message.hit) {
+        this.lastHit = message.hit;
         await openHit(message.hit);
       }
     });

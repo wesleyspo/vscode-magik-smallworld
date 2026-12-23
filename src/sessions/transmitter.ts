@@ -86,6 +86,41 @@ export class MagikTransmitter {
     this.sessions.focus();
   }
 
+  toggleTrace(): void {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return;
+    }
+    const chunk = detectTransmitChunk(editor.document.getText(), editor.selection.active.line + 1);
+    const match = /_method\s+([A-Za-z_!][\w!?]*)\.([A-Za-z_!][\w!?]*)/.exec(chunk.text);
+    if (!match) {
+      void vscode.window.showWarningMessage("Place the cursor inside a method to trace it.");
+      return;
+    }
+    this.sessions.transmit(
+      `_if ${match[1]}.method(:${match[2]}).trace? _then ${match[1]}.method(:${match[2]}).untrace() _else ${match[1]}.method(:${match[2]}).trace() _endif$\n`,
+    );
+    this.sessions.focus();
+  }
+
+  apropos(symbol?: string): void {
+    const editor = vscode.window.activeTextEditor;
+    const range = editor?.document.getWordRangeAtPosition(editor.selection.active, /[:|]?[A-Za-z_!][\w!?|:]*/);
+    const word = symbol ?? (range && editor ? editor.document.getText(range) : "");
+    this.sessions.transmit(`apropos("${word}")$\n`);
+    this.sessions.focus();
+  }
+
+  sendPreset(command: string): void {
+    this.sessions.transmit(command.endsWith("\n") ? command : `${command}\n`);
+    this.sessions.focus();
+  }
+
+  reloadModifiedModules(): void {
+    this.sessions.transmit("sw_module_manager.reload_modified_modules()$\n");
+    this.sessions.focus();
+  }
+
   traceMethod(enable: boolean): void {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {

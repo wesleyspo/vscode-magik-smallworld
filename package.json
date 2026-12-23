@@ -1,8 +1,8 @@
 {
   "name": "vscode-magik-smallworld",
   "displayName": "Magik Smallworld",
-  "description": "GE Smallworld Magik language support: live GIS sessions, method compilation, Method Finder, debugging, class browser, and Emacs-grade workflow.",
-  "version": "1.0.0",
+  "description": "Smallworld Magik language support: live GIS sessions, method compilation, Class Browser, Method Finder, debugging, and Emacs-grade workflow.",
+  "version": "1.1.0",
   "publisher": "wesleyspo",
   "license": "MIT",
   "author": {
@@ -12,7 +12,7 @@
     "type": "git",
     "url": "https://github.com/wesleyspo/vscode-magik-smallworld.git"
   },
-  "homepage": "https://github.com/wesleyspo/vscode-magik-smallworld#readme",
+  "homepage": "https://wesleyspo.github.io/vscode-magik-smallworld/",
   "bugs": {
     "url": "https://github.com/wesleyspo/vscode-magik-smallworld/issues"
   },
@@ -294,6 +294,56 @@
         "command": "magik.toggleEmacsKeybindings",
         "title": "Magik: Toggle Emacs Keybindings",
         "category": "Magik"
+      },
+      {
+        "command": "magik.transmitMethodOrBlock",
+        "title": "Magik: Transmit Current Method / Block",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.openClassBrowser",
+        "title": "Magik: Open Class Browser / Method Finder",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.jumpToDefinition",
+        "title": "Magik: Jump to Method / Source Definition",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.toggleTrace",
+        "title": "Magik: Trace / Untrace Method at Cursor",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.insertPragma",
+        "title": "Magik: Insert or Update _pragma",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.apropos",
+        "title": "Magik: Apropos Search in Live Session",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.commandPresets",
+        "title": "Magik: Session Command Presets",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.scaffoldExemplar",
+        "title": "Magik: Scaffold Slotted Exemplar",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.scaffoldMethod",
+        "title": "Magik: Scaffold Method",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.reloadModifiedModules",
+        "title": "Magik: Reload Modified Modules",
+        "category": "Magik"
       }
     ],
     "menus": {
@@ -381,6 +431,16 @@
         "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
       },
       {
+        "command": "magik.transmitBuffer",
+        "key": "f2 f2",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.transmitBuffer",
+        "key": "shift+f2 b",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
         "command": "magik.transmitRegion",
         "key": "f2 r",
         "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
@@ -391,19 +451,34 @@
         "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
       },
       {
-        "command": "magik.methodFinder",
-        "key": "f2 z",
+        "command": "magik.jumpToDefinition",
+        "key": "f2 j",
         "when": "config.magik.emacsKeybindings.enabled"
       },
       {
-        "command": "magik.startSession",
+        "command": "magik.focusSession",
         "key": "f2 g",
         "when": "config.magik.emacsKeybindings.enabled"
       },
       {
-        "command": "magik.transmitBuffer",
+        "command": "magik.showTraceback",
+        "key": "f2 d",
+        "when": "config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.toggleTrace",
         "key": "f2 t",
         "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.insertPragma",
+        "key": "f2 p",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.apropos",
+        "key": "f2 a",
+        "when": "config.magik.emacsKeybindings.enabled"
       },
       {
         "command": "magik.loadModule",
@@ -411,13 +486,18 @@
         "when": "editorTextFocus && config.magik.emacsKeybindings.enabled"
       },
       {
-        "command": "magik.interruptSession",
-        "key": "f2 i",
+        "command": "magik.openClassBrowser",
+        "key": "f3 f3",
         "when": "config.magik.emacsKeybindings.enabled"
       },
       {
-        "command": "magik.showTraceback",
-        "key": "f2 k",
+        "command": "magik.methodFinder",
+        "key": "f2 z",
+        "when": "config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.interruptSession",
+        "key": "f2 i",
         "when": "config.magik.emacsKeybindings.enabled"
       },
       {
@@ -433,6 +513,11 @@
       {
         "command": "-editor.action.rename",
         "key": "f2",
+        "when": "editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "-editor.action.nextMatchFindAction",
+        "key": "f3",
         "when": "editorLangId == magik && config.magik.emacsKeybindings.enabled"
       }
     ],
@@ -564,7 +649,7 @@
               },
               "aliasName": {
                 "type": "string",
-                "description": "gis_aliases stanza name, for example cambridge_db_open."
+                "description": "gis_aliases stanza name, for example gis_image_open."
               },
               "aliasFile": {
                 "type": "string",
@@ -626,6 +711,10 @@
                   "type": "string"
                 },
                 "description": "Extra environment variables for the session process."
+              },
+              "envScript": {
+                "type": "string",
+                "description": "Optional environment script (.bat, .cmd, .ps1, .sh) sourced in the same shell before the Smallworld launcher so variables such as APPLICATION_ENVIRONMENT and SMALLWORLD_GIS are inherited."
               }
             }
           }
@@ -638,7 +727,7 @@
         "magik.emacsKeybindings.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Enable Emacs-style F2 chord keybindings (F2 b, F2 r, F2 l, F2 z, F2 g)."
+          "description": "Enable Emacs-style F2/F3 chord keybindings (F3 F3, F2 b, F2 j, F2 r, F2 l, F2 g)."
         },
         "magik.format.indentSize": {
           "type": "number",

@@ -2,6 +2,21 @@
 
 All notable changes to the Magik Smallworld extension are documented in this file.
 
+## [1.1.0] - 2026-12-23
+
+### Changed
+
+- Aligned everyday chords with Smallworld Emacs: `F3 F3` opens the Class Browser / Method Finder, `F2 j` jumps to source, `F2 g` focuses the Magik terminal, `F2 d` shows a traceback, `F2 t` traces a method, `F2 p` edits `_pragma`, and `F2 a` runs apropos.
+- `F2 z` remains a secondary Method Finder alias.
+
+### Added
+
+- CodeLens actions on methods, exemplars, and mixins.
+- Quick fixes for missing `_pragma`, missing `$`, and unclosed blocks.
+- `envScript` session profiles that source an environment script before the launcher.
+- Magik command presets and exemplar/method scaffolding wizards.
+- Analyst-first English and Portuguese documentation plus a GitHub Pages presentation site.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added

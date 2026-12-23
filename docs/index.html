@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Magik Smallworld for VS Code</title>
+  <style>
+    :root {
+      --bg: #07191e;
+      --bg-elev: #0d2a32;
+      --text: #e8f4f2;
+      --muted: #9bb8b4;
+      --accent: #f4c95d;
+      --teal: #7ed0c6;
+      --line: rgba(126, 208, 198, 0.18);
+      --kbd: #123840;
+    }
+    [data-theme="light"] {
+      --bg: #f4f7f6;
+      --bg-elev: #ffffff;
+      --text: #123038;
+      --muted: #4d6a70;
+      --accent: #9a6b00;
+      --teal: #0e6b66;
+      --line: rgba(14, 74, 88, 0.12);
+      --kbd: #e7f1ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--teal); }
+    header, main, footer { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 28px 0 12px; display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .brand { font-weight: 700; letter-spacing: 0.02em; }
+    .toolbar { display: flex; gap: 8px; }
+    button, .btn {
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .hero {
+      background: linear-gradient(135deg, #07262e, #0e4a58);
+      color: #e8f4f2;
+      border-radius: 24px;
+      padding: 48px 36px;
+      margin: 12px 0 28px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(32px, 5vw, 52px); }
+    .hero p { margin: 0; color: #cfe7e3; max-width: 720px; }
+    section { margin: 0 0 36px; }
+    h2 { font-size: 28px; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    kbd {
+      display: inline-block;
+      background: var(--kbd);
+      border: 1px solid var(--line);
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; background: var(--bg-elev); border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    pre {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      overflow: auto;
+    }
+    footer { padding: 24px 0 40px; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Magik Smallworld</div>
+    <div class="toolbar">
+      <button type="button" id="lang-pt">Português (BR)</button>
+      <button type="button" id="lang-en">English</button>
+      <button type="button" id="theme">Tema / Theme</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1 data-i18n="heroTitle">O fluxo Magik do analista, agora no VS Code</h1>
+    <p data-i18n="heroText">Abra a imagem, compile o método com F2 b, busque no Class Browser com F3 F3 e pule para o fonte com F2 j.</p>
+  </div>
+
+  <main>
+    <section id="daily">
+      <h2 data-i18n="dailyTitle">Dia a Dia do Analista</h2>
+      <div class="grid">
+        <article class="card">
+          <h3 data-i18n="d1t">1. Abrir a sessão</h3>
+          <p data-i18n="d1">Configure um perfil open/closed ou um launcher .bat com envScript e inicie pela Activity Bar Magik.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="d2t">2. Compilar métodos</h3>
+          <p><kbd>F2 b</kbd> <span data-i18n="d2">transmite o método. </span><kbd>F2 r</kbd> <span data-i18n="d2b">envia a seleção. </span><kbd>F2 l</kbd> <span data-i18n="d2c">carrega o arquivo.</span></p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="d3t">3. Class Browser</h3>
+          <p><kbd>F3 F3</kbd> <span data-i18n="d3">abre a busca. </span><kbd>F2 j</kbd> <span data-i18n="d3b">pula para o código.</span></p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="d4t">4. Debug</h3>
+          <p><kbd>F2 d</kbd> <span data-i18n="d4">mostra o traceback. </span><kbd>F2 t</kbd> <span data-i18n="d4b">liga o trace. </span><kbd>F2 g</kbd> <span data-i18n="d4c">foca o terminal.</span></p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="d5t">5. Navegar e formatar</h3>
+          <p data-i18n="d5">Use CodeLens, hierarquia de tipos, referências e o formatador Magik entre módulos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="keys">
+      <h2 data-i18n="keysTitle">Atalhos Emacs → VS Code</h2>
+      <table>
+        <thead>
+          <tr><th>Emacs</th><th>VS Code</th><th data-i18n="action">Ação</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>F3 F3</kbd></td><td><kbd>F3 F3</kbd></td><td data-i18n="k1">Class Browser / Method Finder</td></tr>
+          <tr><td><kbd>F2 b</kbd></td><td><kbd>F2 b</kbd></td><td data-i18n="k2">Compilar método ou bloco</td></tr>
+          <tr><td><kbd>F2 r</kbd></td><td><kbd>F2 r</kbd></td><td data-i18n="k3">Transmitir região</td></tr>
+          <tr><td><kbd>F2 l</kbd></td><td><kbd>F2 l</kbd></td><td data-i18n="k4">Carregar arquivo</td></tr>
+          <tr><td><kbd>F2 j</kbd></td><td><kbd>F2 j</kbd></td><td data-i18n="k5">Pular para o fonte</td></tr>
+          <tr><td><kbd>F2 g</kbd></td><td><kbd>F2 g</kbd></td><td data-i18n="k6">Focar o terminal Magik</td></tr>
+          <tr><td><kbd>F2 d</kbd></td><td><kbd>F2 d</kbd></td><td data-i18n="k7">Traceback</td></tr>
+          <tr><td><kbd>F2 t</kbd></td><td><kbd>F2 t</kbd></td><td data-i18n="k8">Trace / untrace</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sessions">
+      <h2 data-i18n="sessTitle">Sessões, Imagens & Debug</h2>
+      <p data-i18n="sessText">Perfis aceitam gis_aliases, imagens open/closed, runalias, gis, sw_magik_* e launchers .bat. O campo envScript carrega environment.bat no mesmo shell antes do launcher.</p>
+      <pre>{
+  "name": "gis-closed",
+  "kind": "alias",
+  "imageType": "closed",
+  "aliasName": "gis_image",
+  "aliasFile": "C:/gis/config/gis_aliases",
+  "envScript": "C:/gis/config/environment.bat",
+  "executable": "runalias",
+  "cli": true
+}</pre>
+    </section>
+
+    <section id="browser">
+      <h2 data-i18n="cbTitle">Class Browser & Hierarquia</h2>
+      <p data-i18n="cbText">O índice lê .magik, module.def, product.def e load_list.txt. A busca aceita exemplar.metodo e flags *b *loc *dp. A hierarquia percorre pais e filhos entre módulos.</p>
+    </section>
+
+    <section id="ref">
+      <h2 data-i18n="refTitle">Referência Completa de Funcionalidades</h2>
+      <div class="grid">
+        <article class="card"><h3>CodeLens</h3><p data-i18n="ref1">Compile, References, Hierarchy e Trace acima de métodos e exemplares.</p></article>
+        <article class="card"><h3>Quick Fixes</h3><p data-i18n="ref2">Insere _pragma, acrescenta $ e fecha blocos abertos.</p></article>
+        <article class="card"><h3 data-i18n="ref3t">Presets Magik</h3><p data-i18n="ref3">traceback, apropos, show_slots, módulos carregados e system.gc().</p></article>
+        <article class="card"><h3 data-i18n="ref4t">Wizards</h3><p data-i18n="ref4">Gera def_slotted_exemplar e _method com _pragma e comentário ##.</p></article>
+      </div>
+      <p>
+        <a href="README.pt-BR.md">Guia completo pt-BR</a> ·
+        <a href="README.en.md">Full English guide</a> ·
+        <a href="https://github.com/wesleyspo/vscode-magik-smallworld">GitHub</a>
+      </p>
+    </section>
+  </main>
+
+  <footer data-i18n="footer">Extensão open source para Smallworld Magik. Exemplos usam caminhos genéricos.</footer>
+
+  <script>
+    const copy = {
+      "pt-BR": {
+        heroTitle: "O fluxo Magik do analista, agora no VS Code",
+        heroText: "Abra a imagem, compile o método com F2 b, busque no Class Browser com F3 F3 e pule para o fonte com F2 j.",
+        dailyTitle: "Dia a Dia do Analista",
+        d1t: "1. Abrir a sessão",
+        d1: "Configure um perfil open/closed ou um launcher .bat com envScript e inicie pela Activity Bar Magik.",
+        d2t: "2. Compilar métodos",
+        d2: "transmite o método. ",
+        d2b: "envia a seleção. ",
+        d2c: "carrega o arquivo.",
+        d3t: "3. Class Browser",
+        d3: "abre a busca. ",
+        d3b: "pula para o código.",
+        d4t: "4. Debug",
+        d4: "mostra o traceback. ",
+        d4b: "liga o trace. ",
+        d4c: "foca o terminal.",
+        d5t: "5. Navegar e formatar",
+        d5: "Use CodeLens, hierarquia de tipos, referências e o formatador Magik entre módulos.",
+        keysTitle: "Atalhos Emacs → VS Code",
+        action: "Ação",
+        k1: "Class Browser / Method Finder",
+        k2: "Compilar método ou bloco",
+        k3: "Transmitir região",
+        k4: "Carregar arquivo",
+        k5: "Pular para o fonte",
+        k6: "Focar o terminal Magik",
+        k7: "Traceback",
+        k8: "Trace / untrace",
+        sessTitle: "Sessões, Imagens & Debug",
+        sessText: "Perfis aceitam gis_aliases, imagens open/closed, runalias, gis, sw_magik_* e launchers .bat. O campo envScript carrega environment.bat no mesmo shell antes do launcher.",
+        cbTitle: "Class Browser & Hierarquia",
+        cbText: "O índice lê .magik, module.def, product.def e load_list.txt. A busca aceita exemplar.metodo e flags *b *loc *dp. A hierarquia percorre pais e filhos entre módulos.",
+        refTitle: "Referência Completa de Funcionalidades",
+        ref1: "Compile, References, Hierarchy e Trace acima de métodos e exemplares.",
+        ref2: "Insere _pragma, acrescenta $ e fecha blocos abertos.",
+        ref3t: "Presets Magik",
+        ref3: "traceback, apropos, show_slots, módulos carregados e system.gc().",
+        ref4t: "Wizards",
+        ref4: "Gera def_slotted_exemplar e _method com _pragma e comentário ##.",
+        footer: "Extensão open source para Smallworld Magik. Exemplos usam caminhos genéricos."
+      },
+      en: {
+        heroTitle: "The analyst Magik workflow, now in VS Code",
+        heroText: "Open the image, compile a method with F2 b, search the Class Browser with F3 F3, and jump to source with F2 j.",
+        dailyTitle: "Analyst Everyday Essentials",
+        d1t: "1. Open a session",
+        d1: "Configure an open/closed profile or a .bat launcher with envScript, then start it from the Magik Activity Bar.",
+        d2t: "2. Compile methods",
+        d2: "transmits the method. ",
+        d2b: "sends the selection. ",
+        d2c: "loads the file.",
+        d3t: "3. Class Browser",
+        d3: "opens search. ",
+        d3b: "jumps to the code.",
+        d4t: "4. Debug",
+        d4: "prints a traceback. ",
+        d4b: "toggles trace. ",
+        d4c: "focuses the terminal.",
+        d5t: "5. Navigate and format",
+        d5: "Use CodeLens, type hierarchy, references, and the Magik formatter across modules.",
+        keysTitle: "Emacs → VS Code shortcuts",
+        action: "Action",
+        k1: "Class Browser / Method Finder",
+        k2: "Compile method or block",
+        k3: "Transmit region",
+        k4: "Load file",
+        k5: "Jump to source",
+        k6: "Focus Magik terminal",
+        k7: "Traceback",
+        k8: "Trace / untrace",
+        sessTitle: "Sessions, Images & Debug",
+        sessText: "Profiles accept gis_aliases, open/closed images, runalias, gis, sw_magik_*, and .bat launchers. envScript sources environment.bat in the same shell before the launcher.",
+        cbTitle: "Class Browser & Hierarchy",
+        cbText: "The index reads .magik, module.def, product.def, and load_list.txt. Search accepts exemplar.method and *b *loc *dp flags. Hierarchy walks parents and children across modules.",
+        refTitle: "Complete Feature Reference",
+        ref1: "Compile, References, Hierarchy, and Trace above methods and exemplars.",
+        ref2: "Inserts _pragma, appends $, and closes open blocks.",
+        ref3t: "Magik presets",
+        ref3: "traceback, apropos, show_slots, loaded modules, and system.gc().",
+        ref4t: "Wizards",
+        ref4: "Scaffolds def_slotted_exemplar and _method with _pragma and a ## comment.",
+        footer: "Open-source extension for Smallworld Magik. Examples use generic paths."
+      }
+    };
+
+    function applyLang(lang) {
+      document.documentElement.lang = lang;
+      const dict = copy[lang];
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.getAttribute("data-i18n");
+        if (key && dict[key]) node.textContent = dict[key];
+      });
+    }
+
+    document.getElementById("lang-pt").addEventListener("click", () => applyLang("pt-BR"));
+    document.getElementById("lang-en").addEventListener("click", () => applyLang("en"));
+    document.getElementById("theme").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+    });
+  </script>
+</body>
+</html>

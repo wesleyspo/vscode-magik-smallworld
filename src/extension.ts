@@ -1,9 +1,12 @@
 import * as vscode from "vscode";
 import { readConfig } from "./config";
 import { methodRanges } from "./language/blockDetector";
+import { insertOrUpdatePragma } from "./language/pragma";
+import { scaffoldExemplar, scaffoldMethod } from "./language/wizards";
 import { WorkspaceIndexer } from "./indexer/workspaceIndexer";
 import { MagikDebugAdapterFactory, MagikDebugConfigurationProvider } from "./debug/inlineDebugAdapter";
 import { registerLanguageProviders } from "./providers/languageProviders";
+import { MAGIK_COMMAND_PRESETS } from "./sessions/presets";
 import { SessionManager } from "./sessions/sessionManager";
 import { MagikTransmitter } from "./sessions/transmitter";
 import type { SessionProfile } from "./sessions/types";
@@ -68,6 +71,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     context.subscriptions.push(vscode.commands.registerCommand(command, callback));
   };
 
+  const currentSymbol = (): string => {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return "";
+    }
+    const range = editor.document.getWordRangeAtPosition(editor.selection.active, /[:|]?[A-Za-z_!][\w!?|:]*/);
+    return range ? editor.document.getText(range) : "";
+  };
+
   register("magik.startSession", async () => {
     const profile = await pickProfile();
     if (profile) {
@@ -96,6 +108,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   register("magik.focusSession", () => sessions.focus());
   register("magik.openSessionSettings", () => vscode.commands.executeCommand("workbench.action.openSettings", "magik.sessionProfiles"));
   register("magik.transmitMethod", () => transmitter.transmitMethod());
+  register("magik.transmitMethodOrBlock", () => transmitter.transmitMethod());
   register("magik.transmitRegion", () => transmitter.transmitRegion());
   register("magik.transmitBuffer", () => transmitter.transmitBuffer());
   register("magik.loadFile", () => transmitter.loadFile());
@@ -105,7 +118,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   register("magik.showTraceback", () => transmitter.showTraceback());
   register("magik.traceMethod", () => transmitter.traceMethod(true));
   register("magik.untraceMethod", () => transmitter.traceMethod(false));
+  register("magik.toggleTrace", () => transmitter.toggleTrace());
+  register("magik.apropos", () => transmitter.apropos());
+  register("magik.reloadModifiedModules", () => transmitter.reloadModifiedModules());
   register("magik.methodFinder", async () => {
+    const editor = vscode.window.activeTextEditor;
+    const word = editor?.document.getWordRangeAtPosition(editor.selection.active);
+    await methodFinder.search(word && editor ? editor.document.getText(word) : "");
+  });
+  register("magik.openClassBrowser", async () => {
+    await vscode.commands.executeCommand("magik.classBrowser.focus");
     const editor = vscode.window.activeTextEditor;
     const word = editor?.document.getWordRangeAtPosition(editor.selection.active);
     await methodFinder.search(word && editor ? editor.document.getText(word) : "");
@@ -116,6 +138,66 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     void vscode.window.showInformationMessage("Magik workspace index refreshed.");
   });
   register("magik.goToDefinition", () => vscode.commands.executeCommand("editor.action.revealDefinition"));
+  register("magik.jumpToDefinition", async () => {
+    if (await methodFinder.jumpToLastHit()) {
+      return;
+    }
+    await vscode.commands.executeCommand("editor.action.revealDefinition");
+  });
+  register("magik.insertPragma", async () => {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return;
+    }
+    const edit = insertOrUpdatePragma(editor.document.getText(), editor.selection.active.line + 1);
+    if (!edit) {
+      void vscode.window.showWarningMessage("Place the cursor inside a method to insert or update a _pragma.");
+      return;
+    }
+    await editor.edit((builder) => {
+      const start = new vscode.Position(edit.startLine - 1, 0);
+      const endLine = editor.document.lineAt(edit.endLine - 1);
+      builder.replace(new vscode.Range(start, endLine.range.end), edit.newText);
+    });
+  });
+  register("magik.commandPresets", async () => {
+    const picked = await vscode.window.showQuickPick(
+      MAGIK_COMMAND_PRESETS.map((preset) => ({ label: preset.label, description: preset.description, preset })),
+      { title: "Magik session commands" },
+    );
+    if (picked) {
+      transmitter.sendPreset(picked.preset.build(currentSymbol()));
+    }
+  });
+  register("magik.scaffoldExemplar", async () => {
+    const name = await vscode.window.showInputBox({ title: "Exemplar name", prompt: "def_slotted_exemplar name" });
+    if (!name) {
+      return;
+    }
+    const editor = vscode.window.activeTextEditor;
+    const text = scaffoldExemplar({ name });
+    if (editor) {
+      await editor.edit((builder) => builder.insert(editor.selection.active, text));
+    } else {
+      const document = await vscode.workspace.openTextDocument({ language: "magik", content: text });
+      await vscode.window.showTextDocument(document);
+    }
+  });
+  register("magik.scaffoldMethod", async () => {
+    const owner = await vscode.window.showInputBox({ title: "Receiver exemplar", prompt: "Method owner" });
+    const name = owner ? await vscode.window.showInputBox({ title: "Method name" }) : undefined;
+    if (!owner || !name) {
+      return;
+    }
+    const editor = vscode.window.activeTextEditor;
+    const text = scaffoldMethod({ owner, name });
+    if (editor) {
+      await editor.edit((builder) => builder.insert(editor.selection.active, text));
+    } else {
+      const document = await vscode.workspace.openTextDocument({ language: "magik", content: text });
+      await vscode.window.showTextDocument(document);
+    }
+  });
   register("magik.nextMethod", () => jumpMethod(1));
   register("magik.previousMethod", () => jumpMethod(-1));
   register("magik.toggleEmacsKeybindings", async () => {

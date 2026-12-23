@@ -1,7 +1,9 @@
 import * as vscode from "vscode";
 import { readConfig } from "../config";
+import { collectMagikCodeLenses } from "../language/codeLens";
 import { diagnoseMagik } from "../language/diagnostics";
 import { formatMagik, formatMagikRange } from "../language/formatter";
+import { collectMagikQuickFixes } from "../language/quickFixes";
 import { MAGIK_KEYWORDS, DEFINITION_HELPERS, PRAGMA_CLASSIFY_LEVELS } from "../language/keywords";
 import { parseMagik } from "../language/parser";
 import type { IndexedDefinition } from "../indexer/types";
@@ -20,6 +22,10 @@ export function registerLanguageProviders(context: vscode.ExtensionContext, inde
     vscode.languages.registerDocumentSymbolProvider(MAGIK_SELECTOR, new MagikDocumentSymbolProvider()),
     vscode.languages.registerWorkspaceSymbolProvider(new MagikWorkspaceSymbolProvider(indexer)),
     vscode.languages.registerTypeHierarchyProvider(MAGIK_SELECTOR, new MagikTypeHierarchyProvider(indexer)),
+    vscode.languages.registerCodeLensProvider(MAGIK_SELECTOR, new MagikCodeLensProvider()),
+    vscode.languages.registerCodeActionsProvider(MAGIK_SELECTOR, new MagikCodeActionProvider(), {
+      providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
+    }),
   );
 
   const refresh = (document: vscode.TextDocument): void => {
@@ -29,10 +35,13 @@ export function registerLanguageProviders(context: vscode.ExtensionContext, inde
     const config = readConfig();
     const items = diagnoseMagik(document.getText(), { missingDollar: config.missingDollar, missingPragma: config.missingPragma }).map(
       (item) =>
-        new vscode.Diagnostic(
-          new vscode.Range(item.startLine - 1, item.startColumn - 1, item.endLine - 1, item.endColumn - 1),
-          item.message,
-          item.severity === "error" ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning,
+        Object.assign(
+          new vscode.Diagnostic(
+            new vscode.Range(item.startLine - 1, item.startColumn - 1, item.endLine - 1, item.endColumn - 1),
+            item.message,
+            item.severity === "error" ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning,
+          ),
+          { code: item.code, source: "magik" },
         ),
     );
     diagnostics.set(document.uri, items);
@@ -266,5 +275,46 @@ class MagikTypeHierarchyProvider implements vscode.TypeHierarchyProvider {
   private toItem(definition: IndexedDefinition): vscode.TypeHierarchyItem {
     const range = new vscode.Range(definition.range.startLine - 1, 0, definition.range.endLine - 1, 0);
     return new vscode.TypeHierarchyItem(vscode.SymbolKind.Class, definition.name, definition.moduleName ?? "", vscode.Uri.file(definition.filePath), range, range);
+  }
+}
+
+class MagikCodeLensProvider implements vscode.CodeLensProvider {
+  provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
+    return collectMagikCodeLenses(document.getText()).map((lens) => {
+      const range = new vscode.Range(lens.line - 1, 0, lens.line - 1, 0);
+      const command =
+        lens.action === "compile"
+          ? "magik.transmitMethod"
+          : lens.action === "references"
+            ? "editor.action.referenceSearch.trigger"
+            : lens.action === "hierarchy"
+              ? "editor.showTypeHierarchy"
+              : "magik.traceMethod";
+      return new vscode.CodeLens(range, {
+        title: lens.title,
+        command,
+        arguments: command.startsWith("magik.") ? [] : undefined,
+      });
+    });
+  }
+}
+
+class MagikCodeActionProvider implements vscode.CodeActionProvider {
+  provideCodeActions(document: vscode.TextDocument, _range: vscode.Range, context: vscode.CodeActionContext): vscode.CodeAction[] {
+    const diagnostics = diagnoseMagik(document.getText());
+    const relevant = diagnostics.filter((item) =>
+      context.diagnostics.some((diagnostic) => diagnostic.code === item.code || diagnostic.message === item.message),
+    );
+    return collectMagikQuickFixes(document.getText(), relevant.length > 0 ? relevant : diagnostics).map((fix) => {
+      const action = new vscode.CodeAction(fix.title, vscode.CodeActionKind.QuickFix);
+      const edit = new vscode.WorkspaceEdit();
+      const start = new vscode.Position(fix.startLine - 1, 0);
+      const endLine = document.lineAt(Math.min(fix.endLine, document.lineCount) - 1);
+      const end = new vscode.Position(fix.endLine - 1, endLine.text.length);
+      edit.replace(document.uri, new vscode.Range(start, end), fix.newText);
+      action.edit = edit;
+      action.diagnostics = [...context.diagnostics];
+      return action;
+    });
   }
 }

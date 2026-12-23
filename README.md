@@ -1,117 +1,117 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Magik Smallworld for Visual Studio Code" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/wesleyspo/vscode-magik-smallworld/actions/workflows/ci.yml"><img src="https://github.com/wesleyspo/vscode-magik-smallworld/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/license-MIT-0B3D4A" alt="MIT License" />
+  <img src="https://img.shields.io/badge/VS%20Code-%5E1.85-007ACC" alt="VS Code ^1.85" />
+  <img src="https://img.shields.io/badge/language-Magik-F4C95D" alt="Magik" />
+  <img src="https://img.shields.io/badge/docs-pt--BR%20%7C%20en-7ED0C6" alt="Docs in Portuguese and English" />
+</p>
+
+<p align="center">
+  <a href="docs/README.pt-BR.md"><strong>Documentação em Português (BR)</strong></a>
+  ·
+  <a href="docs/README.en.md"><strong>English documentation</strong></a>
+  ·
+  <a href="docs/index.html"><strong>GitHub Pages presentation</strong></a>
+</p>
+
 # Magik Smallworld for Visual Studio Code
 
-Production-grade GE Smallworld Magik extension that recreates and modernizes the classic Emacs workflow (`magik-mode`, `gis-mode`, `cb-mode` / `method_finder`): live GIS sessions, real-time method compilation, Method Finder, debugging, class browsing, formatting, and navigation.
+Everyday Smallworld Magik workflow in VS Code: open a GIS image, compile methods into a live session, search the Class Browser, jump to source, and debug without leaving the editor.
 
-Portuguese documentation: [docs/README.pt-BR.md](docs/README.pt-BR.md)
+## Everyday essentials
 
-## Feature matrix
+| Task | How |
+| --- | --- |
+| Open an image or `.bat` session | Magik Activity Bar → **Start Session**, or Command Palette `Magik: Start Session` |
+| Compile a method into the live image | `F2 b` or `Ctrl+Enter` |
+| Compile a selection / load a file | `F2 r` / `F2 l` |
+| Open Class Browser / Method Finder | `F3 F3` |
+| Jump to the method source | `F2 j` |
+| Focus the Magik terminal | `F2 g` |
+| Show a traceback | `F2 d` |
+
+Start with [docs/README.pt-BR.md](docs/README.pt-BR.md) or [docs/README.en.md](docs/README.en.md). Both guides put daily analyst tasks first, then the full command reference.
+
+## Feature showcase
 
 | Area | What you get |
 | --- | --- |
-| Sessions | Activity Bar **Sessions** view, status bar, open/closed images, `gis_aliases`, `runalias` / `gis` / `sw_magik_*`, custom `.bat` `.cmd` `.ps1` `.sh` launchers |
-| Terminal | Pseudoterminal with stdin/stdout/stderr, `MagikSF>` / `Magik>` prompt detection, history, idle/busy status |
-| Transmit | Current method/exemplar/block, region, buffer, `load_file`, module reload, interrupt, inspect, traceback, trace/untrace |
-| Method Finder | `F2 z` QuickPick + panel, workspace indexer, optional live `method_finder`, Class Browser flags (`*b`, `*loc`, `*dp`) |
-| Language | TextMate grammar, formatter, diagnostics, go to definition, references, hover, completion, snippets, document/workspace symbols, type hierarchy |
-| Debug | `type: "magik"` launch/attach adapter, breakpoints, Debug Console evaluation, `!traceback!` stack parsing |
-| Docs | Getting started, Emacs migration, debugging, architecture, publishing, Brazilian Portuguese README |
+| Sessions | Open/closed images, `gis_aliases`, `runalias` / `gis` / `sw_magik_*`, custom `.bat` launchers, `envScript` chaining |
+| Transmit | Method/block, buffer, region, `load_file`, module reload, apropos, trace, traceback |
+| Class Browser | `F3 F3` Method Finder, workspace index, optional live `method_finder`, `F2 j` jump |
+| Editor | CodeLens, quick fixes, formatter, diagnostics, hover, completion, type hierarchy |
+| Debug | `type: "magik"` launch/attach, breakpoints, Debug Console, `!traceback!` stacks |
+
+## Workflow
+
+```mermaid
+flowchart LR
+  Editor[Magik editor] -->|F2 b / F2 r / F2 l| Session[Live Magik session]
+  Editor -->|F3 F3| Browser[Class Browser / Method Finder]
+  Browser -->|F2 j| Editor
+  Session -->|F2 d traceback| Editor
+  Session -->|Debug Console| Editor
+```
+
+## Emacs → VS Code cheat sheet
+
+| Smallworld Emacs | VS Code |
+| --- | --- |
+| `F2 b` transmit method/block | `F2 b` |
+| `F2 F2` / buffer transmit | `F2 F2` or `F2 Shift+B` |
+| `F2 r` transmit region | `F2 r` |
+| `F2 l` load file | `F2 l` |
+| `F3 F3` Class Browser | `F3 F3` |
+| `F3 j` / jump to source | `F2 j` |
+| Switch to GIS buffer | `F2 g` |
+| Traceback | `F2 d` |
+| Trace method | `F2 t` |
+| `F2 z` legacy Method Finder | `F2 z` (secondary) |
 
 ## Quick start
 
 ```bash
 npm ci
 npm run compile
-```
-
-Press `F5` to launch an Extension Development Host, or package a VSIX:
-
-```bash
 npm run package
-code --install-extension vscode-magik-smallworld-1.0.0.vsix
+code --install-extension vscode-magik-smallworld-1.1.0.vsix
 ```
-
-Configure Smallworld and a session profile (see [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)):
 
 ```json
 {
-  "magik.smallworldGis": "C:/Smallworld/core",
-  "magik.defaultSessionProfile": "cambridge-closed",
+  "magik.smallworldGis": "C:/gis/core",
+  "magik.defaultSessionProfile": "gis-closed",
   "magik.sessionProfiles": [
     {
-      "name": "cambridge-closed",
+      "name": "gis-closed",
       "kind": "alias",
       "imageType": "closed",
-      "aliasName": "cambridge_db",
-      "aliasFile": "C:/Smallworld/cambridge_db/config/gis_aliases",
+      "aliasName": "gis_image",
+      "aliasFile": "C:/gis/config/gis_aliases",
+      "envScript": "C:/gis/config/environment.bat",
       "executable": "runalias",
       "cli": true
-    },
-    {
-      "name": "poweron-dev",
-      "kind": "custom",
-      "launcher": "D:/launchers/start_poweron_dev.bat",
-      "cwd": "D:/launchers"
     }
   ]
 }
 ```
 
-Without Smallworld, point a custom profile at `scripts/mock-magik.js`.
-
-## Keybindings
-
-Emacs chords are enabled by default (`magik.emacsKeybindings.enabled`).
-
-| Key | Action |
-| --- | --- |
-| `Ctrl+Enter` / `F2 b` | Transmit current method / exemplar / block |
-| `F2 r` | Transmit selection / region |
-| `F2 l` | Load current file (`load_file`) |
-| `F2 z` | Method Finder |
-| `F2 g` | Start Magik session |
-| `F2 m` | Load / reload module |
-| `F2 t` | Transmit buffer |
-| `F2 i` | Interrupt session |
-| `F2 k` | Show traceback |
-| `F2 ↑` / `F2 ↓` | Previous / next method |
-
-See [docs/EMACS_MIGRATION.md](docs/EMACS_MIGRATION.md) for the full Emacs mapping.
-
-## Configuration
-
-| Setting | Purpose |
-| --- | --- |
-| `magik.smallworldGis` | `SMALLWORLD_GIS` product root |
-| `magik.productPaths` | Extra product trees to index |
-| `magik.sessionProfiles` | Named launch profiles |
-| `magik.defaultSessionProfile` | Profile used by Start Session |
-| `magik.emacsKeybindings.enabled` | Toggle `F2` chords |
-| `magik.format.*` | Indent size, spaces/tabs, `$` placement |
-| `magik.diagnostics.*` | Missing `$` and missing `_pragma` |
-| `magik.methodFinder.*` | Workspace / live / auto, host, port, result cap |
-| `magik.session.promptPattern` | Prompt detection regex |
-| `magik.index.exclude` | Indexer exclude globs |
-
-## Development
-
-```bash
-npm ci
-npm run compile
-npm run lint
-npm test
-npm run package
-```
-
-Unit tests cover the parser/indexer, formatter, diagnostics, Method Finder filters, session command construction, and traceback parsing.
+Without a Smallworld install, point a custom profile at `scripts/mock-magik.js`.
 
 ## Documentation
 
+- [Português (BR) — dia a dia e referência](docs/README.pt-BR.md)
+- [English — everyday use and full reference](docs/README.en.md)
+- [Presentation site](docs/index.html)
 - [Getting started](docs/GETTING_STARTED.md)
 - [Emacs migration](docs/EMACS_MIGRATION.md)
 - [Debugging](docs/DEBUGGING.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Publishing](docs/PUBLISHING.md)
-- [Português (Brasil)](docs/README.pt-BR.md)
 
 ## License
 

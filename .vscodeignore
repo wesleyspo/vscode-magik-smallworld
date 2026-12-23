@@ -15,3 +15,5 @@ esbuild.mjs
 **/*.ts
 !dist/**
 images/icon.svg
+assets/banner.svg
+docs/**

@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide covers Smallworld paths, `gis_aliases`, open and closed images, and custom enterprise launchers.
+This guide covers GIS paths, `gis_aliases`, open and closed images, `envScript`, and custom launchers. All examples use generic paths.
 
 ## 1. Install the extension
 
@@ -8,12 +8,12 @@ Install the VSIX or search for **Magik Smallworld** in the Extensions view. Open
 
 Historic Magik trees often use ISO-8859-1. Set `files.encoding` for `[magik]` if your sources are not UTF-8.
 
-## 2. Point the extension at Smallworld
+## 2. Point the extension at the GIS product
 
 ```json
 {
-  "magik.smallworldGis": "C:/Smallworld/core",
-  "magik.productPaths": ["C:/Smallworld/cambridge_db", "D:/customer_products"]
+  "magik.smallworldGis": "C:/gis/core",
+  "magik.productPaths": ["C:/gis/products/network", "C:/gis/products/custom"]
 }
 ```
 
@@ -34,12 +34,13 @@ Historic Magik trees often use ISO-8859-1. Set `files.encoding` for `[magik]` if
 {
   "magik.sessionProfiles": [
     {
-      "name": "cambridge-closed",
+      "name": "gis-closed",
       "kind": "alias",
       "imageType": "closed",
-      "aliasName": "cambridge_db",
-      "aliasFile": "C:/Smallworld/cambridge_db/config/gis_aliases",
-      "environmentBat": "C:/Smallworld/cambridge_db/config/environment.bat",
+      "aliasName": "gis_image",
+      "aliasFile": "C:/gis/config/gis_aliases",
+      "environmentBat": "C:/gis/config/environment.bat",
+      "envScript": "C:/gis/config/environment.bat",
       "executable": "runalias",
       "cli": true
     }
@@ -47,45 +48,44 @@ Historic Magik trees often use ISO-8859-1. Set `files.encoding` for `[magik]` if
 }
 ```
 
-The extension builds:
+Without `envScript`, the extension builds:
 
 ```text
-runalias.exe -a <aliasFile> -e <environmentBat> cambridge_db -cli
+runalias.exe -a <aliasFile> -e <environmentBat> gis_image -cli
 ```
+
+With `envScript`, the same shell first runs `call environment.bat`, then the launcher, so process environment variables are inherited.
 
 ### Open image
 
-Set `"imageType": "open"`. If the alias name does not already contain `open`, the extension appends `_open` (`cambridge_db` → `cambridge_db_open`).
+Set `"imageType": "open"`. If the alias name does not already contain `open`, the extension appends `_open` (`gis_image` → `gis_image_open`).
 
 ### Custom `.bat` launcher
 
-Enterprise folders often wrap environment setup and image selection:
-
 ```json
 {
-  "name": "poweron-dev",
+  "name": "app-dev",
   "kind": "custom",
-  "launcher": "D:/launchers/start_poweron_dev.bat",
-  "cwd": "D:/launchers",
-  "args": ["-cli"],
-  "env": {
-    "SW_GIS_ALIAS_FILE": "D:/launchers/gis_aliases"
-  }
+  "launcher": "C:/gis/launchers/start_app_dev.bat",
+  "envScript": "C:/gis/config/environment.bat",
+  "cwd": "C:/gis/launchers",
+  "args": ["-cli"]
 }
 ```
 
-Supported launchers: `.bat`, `.cmd`, `.ps1`, `.sh`. Working directory and environment variables are passed through to the child process.
+Supported launchers: `.bat`, `.cmd`, `.ps1`, `.sh`.
 
 ## 4. Start a session
 
 1. Open the Magik Activity Bar.
-2. Click **Start Session** or press `F2 g`.
-3. The Sessions view and status bar show the active session.
-4. Transmit code with `Ctrl+Enter` or `F2 b`.
+2. Click **Start Session**.
+3. Press `F2 g` to focus the Magik terminal.
+4. Transmit code with `F2 b`.
+5. Open the Class Browser with `F3 F3`.
 
 ## 5. Try the mock session
 
-Without Smallworld installed, add:
+Without a GIS install, add:
 
 ```json
 {

@@ -1,22 +1,24 @@
 # Emacs to VS Code Migration
 
-This extension modernizes the GE Smallworld Emacs workflow (`magik-mode`, `gis-mode`, `cb-mode` / `method_finder`). Chord keys stay behind `F2` when `magik.emacsKeybindings.enabled` is true.
+This extension follows the Smallworld Emacs workflow (`magik-mode`, `gis-mode`, `cb-mode` / `method_finder`). Chord keys stay behind `F2` / `F3` when `magik.emacsKeybindings.enabled` is true.
 
 ## Keybinding map
 
-| Emacs (classic / this extension) | VS Code | Command |
+| Smallworld Emacs | VS Code | Command |
 | --- | --- | --- |
-| Transmit method (`F7` / `F2 m`) | `F2 b` or `Ctrl+Enter` | Transmit current method / exemplar / block |
-| Transmit region (`F8` / `F2 r`) | `F2 r` | Transmit selection |
+| `F3 F3` Class Browser | `F3 F3` | Open Class Browser / Method Finder |
+| `F2 b` transmit method/block | `F2 b` or `Ctrl+Enter` | Transmit current method / exemplar / block |
+| Buffer transmit | `F2 F2` or `F2 Shift+B` | Transmit buffer |
+| `F2 r` transmit region | `F2 r` | Transmit selection |
 | Load file | `F2 l` | `load_file("<path>")$` |
-| Class Browser / Method Finder (`F3 F3`) | `F2 z` | Method Finder |
-| Start GIS (`F2 z` in some Emacs packs) | `F2 g` | Start Magik session |
+| Jump to source | `F2 j` | Jump to method / source definition |
+| Switch to GIS buffer | `F2 g` | Focus active Magik terminal |
+| Traceback | `F2 d` | `!traceback!$` |
+| Trace method | `F2 t` | Trace / untrace method at cursor |
+| Pragma | `F2 p` | Insert or update `_pragma` |
+| Apropos | `F2 a` | Apropos search in the live session |
 | Reload module | `F2 m` | `sw_module_manager.load_module(:name)$` |
-| Interrupt | `F2 i` | Interrupt session |
-| Traceback | `F2 k` | `!traceback!$` |
-| Next / previous method | `F2 ↓` / `F2 ↑` | Jump methods |
-
-Classic Emacs used `F2 z` to start a GIS session and `F3 F3` for the Class Browser. This extension maps `F2 z` to Method Finder, matching the product request, and `F2 g` to session start.
+| Legacy Method Finder | `F2 z` | Secondary Method Finder alias |
 
 ## Workflow mapping
 
@@ -27,7 +29,7 @@ Classic Emacs used `F2 z` to start a GIS session and `F3 F3` for the Class Brows
 | Class Browser `method_finder` | Dual-mode Method Finder: workspace index + optional live process |
 | Family tree | Type hierarchy provider and Class Browser inheritance nodes |
 | `gis_aliases` + `runalias` | `magik.sessionProfiles` |
-| Custom site `.bat` files | `kind: "custom"` launchers |
+| Custom site `.bat` files | `kind: "custom"` launchers with optional `envScript` |
 
 ## Suggested settings for Emacs users
 

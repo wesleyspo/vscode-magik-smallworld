@@ -4,12 +4,13 @@ The extension is a TypeScript VS Code package bundled with esbuild. Language ana
 
 ```text
 src/
-  language/     lexer, parser, formatter, diagnostics, transmit-chunk detection
+  language/     lexer, parser, formatter, diagnostics, CodeLens, quick fixes, wizards
   indexer/      module/product/load_list parsers, workspace index, Method Finder
-  sessions/     profile command builder, Pseudoterminal, session manager, transmitter
+  sessions/     profile command builder, envScript chaining, Pseudoterminal, presets
   debug/        traceback parser and inline debug adapter
   providers/    definition, references, hover, completion, symbols, hierarchy, format
   ui/           Sessions tree, Class Browser, Method Finder QuickPick/panel
+  commands/     Emacs keybinding catalog
 ```
 
 ## Parser and indexer
@@ -36,6 +37,7 @@ The lexer skips comments and strings, then the resilient parser extracts:
 
 - `alias` / `runalias` / `gis` / `sw_magik_*` with open/closed image handling
 - custom `.bat` / `.cmd` / `.ps1` / `.sh` launchers with cwd and env
+- optional `envScript` sourced in the same shell before the launcher
 
 Each session is a VS Code Pseudoterminal around a child process. Prompt detection (`MagikSF>`, `Magik>`) drives idle/busy status.
 

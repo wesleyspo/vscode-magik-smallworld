@@ -70,6 +70,34 @@ function wrapLauncher(launcher: string, args: string[], platform: NodeJS.Platfor
   return { command: launcher, args };
 }
 
+function quoteArg(value: string): string {
+  return /\s/.test(value) ? `"${value}"` : value;
+}
+
+function chainEnvScript(envScript: string, launch: LaunchCommand, platform: NodeJS.Platform): LaunchCommand {
+  const lower = envScript.toLowerCase();
+  const inner = [launch.command, ...launch.args].map(quoteArg).join(" ");
+  if (lower.endsWith(".ps1")) {
+    return {
+      ...launch,
+      command: isWindows(platform) ? "powershell.exe" : "pwsh",
+      args: ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", `& '${envScript}'; ${inner}`],
+    };
+  }
+  if (lower.endsWith(".sh")) {
+    return {
+      ...launch,
+      command: "bash",
+      args: ["-lc", `source ${quoteArg(envScript)} && ${inner}`],
+    };
+  }
+  return {
+    ...launch,
+    command: "cmd.exe",
+    args: ["/d", "/s", "/c", `call ${quoteArg(envScript)} && ${inner}`],
+  };
+}
+
 /**
  * Build the process command for a Magik session profile.
  * Pure function: unit tests cover open/closed images, gis_aliases, and custom launchers.
@@ -91,47 +119,54 @@ export function buildSessionCommand(profile: SessionProfile, options: CommandBui
 
   const kind = profile.kind ?? (profile.launcher || profile.command ? "custom" : "alias");
 
+  let launch: LaunchCommand;
+
   if (kind === "custom" || profile.launcher) {
     const launcher = profile.launcher ?? profile.command ?? "";
     const wrapped = wrapLauncher(launcher, profile.args ?? [], platform);
-    return {
+    launch = {
       command: wrapped.command,
       args: wrapped.args,
       cwd: profile.cwd,
       env,
     };
+  } else {
+    const command = resolveExecutable(profile, gisRoot, platform);
+    const args: string[] = [];
+    const executable = profile.executable ?? "runalias";
+
+    if (executable === "runalias" || executable === "gis") {
+      if (profile.aliasFile) {
+        args.push("-a", profile.aliasFile);
+      }
+      if (profile.environmentBat && executable === "runalias") {
+        args.push("-e", profile.environmentBat);
+      }
+      const aliasName = resolveAliasName(profile);
+      if (aliasName) {
+        args.push(aliasName);
+      }
+      if (profile.cli !== false) {
+        args.push("-cli");
+      }
+    } else if (profile.aliasName) {
+      args.push(profile.aliasName);
+    }
+
+    args.push(...(profile.extraArgs ?? []), ...(profile.args ?? []));
+
+    launch = {
+      command,
+      args,
+      cwd: profile.cwd,
+      env,
+    };
   }
 
-  const command = resolveExecutable(profile, gisRoot, platform);
-  const args: string[] = [];
-  const executable = profile.executable ?? "runalias";
-
-  if (executable === "runalias" || executable === "gis") {
-    if (profile.aliasFile) {
-      args.push("-a", profile.aliasFile);
-    }
-    if (profile.environmentBat && executable === "runalias") {
-      args.push("-e", profile.environmentBat);
-    }
-    const aliasName = resolveAliasName(profile);
-    if (aliasName) {
-      args.push(aliasName);
-    }
-    if (profile.cli !== false) {
-      args.push("-cli");
-    }
-  } else if (profile.aliasName) {
-    args.push(profile.aliasName);
+  if (profile.envScript) {
+    return chainEnvScript(profile.envScript, launch, platform);
   }
-
-  args.push(...(profile.extraArgs ?? []), ...(profile.args ?? []));
-
-  return {
-    command,
-    args,
-    cwd: profile.cwd,
-    env,
-  };
+  return launch;
 }
 
 export function describeLaunchCommand(launch: LaunchCommand): string {

@@ -14,7 +14,10 @@ Other transmit commands:
 - `F2 r` — selection / region
 - `F2 l` — `load_file("<path>")$`
 - `F2 m` — reload the nearest `module.def`
-- Inspect symbol, trace / untrace, interrupt, `!traceback!`
+- `F2 d` — `!traceback!$`
+- `F2 t` — trace / untrace the method at the cursor
+- `F2 a` — apropos in the live session
+- `F2 g` — focus the Magik terminal
 
 ## Debug adapter
 
@@ -27,7 +30,7 @@ The extension contributes debugger type `magik`.
   "type": "magik",
   "request": "launch",
   "name": "Launch Magik Session",
-  "profile": "cambridge-closed",
+  "profile": "gis-closed",
   "stopOnEntry": false
 }
 ```
@@ -55,7 +58,7 @@ Attach uses the active Sessions view entry. Launch starts the named `magik.sessi
 
 ## Tracebacks
 
-`Magik: Show Traceback` transmits `!traceback!$`. Enable numbered frames in the session with:
+`Magik: Show Traceback` (`F2 d`) transmits `!traceback!$`. Enable numbered frames in the session with:
 
 ```magik
 !snapshot_traceback?! << _true
