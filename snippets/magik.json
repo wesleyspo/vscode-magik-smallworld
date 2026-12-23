@@ -1,0 +1,173 @@
+{
+  "Abstract Method": {
+    "prefix": "abstract",
+    "body": [
+      "_pragma(classify_level=subclassable, topic={${1:topic}})",
+      "_abstract _method ${2:exemplar}.${3:name}(${4:args})",
+      "_endmethod",
+      "$"
+    ]
+  },
+  "Block": {
+    "prefix": "block",
+    "body": ["_block", "\t$0", "_endblock", "$"]
+  },
+  "Catch": {
+    "prefix": "catch",
+    "body": ["_catch ${1:value}", "\t$0", "_endcatch"]
+  },
+  "Mixin": {
+    "prefix": "mixin",
+    "body": [
+      "_pragma(classify_level=${1|basic,advanced,restricted|}, topic={${2:topic}}, usage={${3|subclassable,redefinable,external,internal|}})",
+      "def_mixin(:${4:name})",
+      "$"
+    ]
+  },
+  "Property": {
+    "prefix": "property",
+    "body": ["def_property(:${1:name}, ${2:getter}, ${3:setter})", "$"]
+  },
+  "Slotted Exemplar": {
+    "prefix": ["exemplar", "object"],
+    "body": [
+      "_pragma(classify_level=${1|basic,advanced,restricted|}, topic={${2:topic}})",
+      "def_slotted_exemplar(:${3:name},",
+      "\t{",
+      "\t\t{:${4:slot}, _unset}",
+      "\t},",
+      "\t{:${5:parent}})",
+      "$"
+    ]
+  },
+  "Operator Method": {
+    "prefix": "operator",
+    "body": [
+      "_pragma(classify_level=basic, topic={${1:topic}})",
+      "_method ${2:exemplar}.${3|+, -, =, <, >|}(other)",
+      "\t$0",
+      "_endmethod",
+      "$"
+    ]
+  },
+  "Condition": {
+    "prefix": "condition",
+    "body": ["define_condition(:${1:name}, ${2|error, warning, information|})", "$"]
+  },
+  "Raise Condition": {
+    "prefix": "raise",
+    "body": ["condition.raise(:${1:name}, :${2:message}, ${3:value})", "$"]
+  },
+  "Slot Access": {
+    "prefix": "slot",
+    "body": ["${1:exemplar}.define_slot_access(:${2:name}, :readable, :writable)", "$"]
+  },
+  "Shared Constant": {
+    "prefix": "constant",
+    "body": ["${1:exemplar}.define_shared_constant(:${2:name}, ${3:value}, :public)", "$"]
+  },
+  "Shared Variable": {
+    "prefix": "var",
+    "body": ["${1:exemplar}.define_shared_variable(:${2:name}, ${3:value}, :public)", "$"]
+  },
+  "For": {
+    "prefix": "for",
+    "body": ["_for ${1:item} _over ${2:collection}.elements()", "_loop", "\t$0", "_endloop"]
+  },
+  "If": {
+    "prefix": "if",
+    "body": ["_if ${1:condition}", "_then", "\t$0", "_endif"]
+  },
+  "If Else": {
+    "prefix": "ifelse",
+    "body": ["_if ${1:condition}", "_then", "\t$2", "_else", "\t$0", "_endif"]
+  },
+  "Iterator Method": {
+    "prefix": "iter",
+    "body": [
+      "_pragma(classify_level=${1|basic,advanced,restricted|}, topic={${2:topic}})",
+      "_iter _method ${3:exemplar}.${4:elements}()",
+      "\t_loopbody(${5:value})",
+      "_endmethod",
+      "$"
+    ]
+  },
+  "Lock": {
+    "prefix": "lock",
+    "body": ["_lock ${1:object}", "\t$0", "_endlock"]
+  },
+  "Loop": {
+    "prefix": "loop",
+    "body": ["_loop", "\t$0", "_endloop"]
+  },
+  "Method": {
+    "prefix": "method",
+    "body": [
+      "## ${4:name}()",
+      "_pragma(classify_level=${1|basic,advanced,restricted,debug,deprecated|}, topic={${2:topic}}, usage={${3|external,internal,subclassable,redefinable|}})",
+      "_method ${5:exemplar}.${4:name}(${6:args})",
+      "\t$0",
+      "_endmethod",
+      "$"
+    ]
+  },
+  "Over": {
+    "prefix": "over",
+    "body": ["_for ${1:item} _over ${2:collection}.elements()", "_loop", "\t$0", "_endloop"]
+  },
+  "Package": {
+    "prefix": "package",
+    "body": ["_package ${1:sw}", "$"]
+  },
+  "Pragma": {
+    "prefix": "pragma",
+    "body": ["_pragma(classify_level=${1|basic,advanced,restricted,subclassable,redefinable,debug,deprecated|}, topic={${2:topic}}, usage={${3|external,internal,subclassable,redefinable|}})"]
+  },
+  "Private Method": {
+    "prefix": "private",
+    "body": [
+      "_pragma(classify_level=restricted, topic={${1:topic}})",
+      "_private _method ${2:exemplar}.${3:name}(${4:args})",
+      "\t$0",
+      "_endmethod",
+      "$"
+    ]
+  },
+  "Proc": {
+    "prefix": "proc",
+    "body": ["_proc @${1:name}(${2:args})", "\t$0", "_endproc"]
+  },
+  "Protect": {
+    "prefix": "protect",
+    "body": ["_protect", "\t$1", "_protection", "\t$0", "_endprotect"]
+  },
+  "Test Method": {
+    "prefix": "test",
+    "body": [
+      "_pragma(classify_level=debug, topic={test})",
+      "_method ${1:exemplar}.test_${2:name}()",
+      "\t$0",
+      "_endmethod",
+      "$"
+    ]
+  },
+  "Encoding": {
+    "prefix": "encoding",
+    "body": ["#% text_encoding = ${1|iso8859_1,utf8|}"]
+  },
+  "Try": {
+    "prefix": "try",
+    "body": ["_try", "\t$1", "_when error", "\t$0", "_endtry"]
+  },
+  "File Header": {
+    "prefix": "header",
+    "body": [
+      "#% text_encoding = ${1|iso8859_1,utf8|}",
+      "# ${2:description}",
+      "# ${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE}",
+      "_package ${3:sw}",
+      "$",
+      "$0"
+    ]
+  }
+}

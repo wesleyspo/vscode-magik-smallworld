@@ -1,0 +1,9 @@
+gis_image
+	title Development image
+	image images/gis_image.msf
+end
+
+gis_image_open
+	title Open development image
+	image images/gis_image_open.msf
+end

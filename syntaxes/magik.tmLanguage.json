@@ -1,0 +1,87 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Magik",
+  "scopeName": "source.magik",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#symbols" },
+    { "include": "#pragma" },
+    { "include": "#methods" },
+    { "include": "#keywords" },
+    { "include": "#helpers" },
+    { "include": "#constants" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.documentation.magik", "match": "##.*$" },
+        { "name": "comment.line.pragma.magik", "match": "#%.*$" },
+        { "name": "comment.line.number-sign.magik", "match": "#.*$" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.double.magik", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.magik", "match": "\\\\." }] },
+        { "name": "string.quoted.single.magik", "begin": "'", "end": "'" }
+      ]
+    },
+    "symbols": {
+      "patterns": [
+        { "name": "constant.other.symbol.magik", "match": ":\\|[\\|\\n]+\\|" },
+        { "name": "constant.other.symbol.magik", "match": ":[A-Za-z_!][\\w!?]*" }
+      ]
+    },
+    "pragma": {
+      "patterns": [
+        { "name": "keyword.control.pragma.magik", "match": "\\b_pragma\\b" },
+        { "name": "entity.other.attribute-name.magik", "match": "\\b(classify_level|topic|usage)\\b" }
+      ]
+    },
+    "methods": {
+      "patterns": [
+        {
+          "match": "\\b(_method)\\s+([A-Za-z_!][\\w!?]*)\\.([A-Za-z_!][\\w!?]*)",
+          "captures": {
+            "1": { "name": "storage.type.method.magik" },
+            "2": { "name": "entity.name.type.magik" },
+            "3": { "name": "entity.name.function.magik" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.magik",
+          "match": "\\b(_abstract|_allresults|_block|_catch|_clone|_continue|_default|_dynamic|_elif|_else|_endblock|_endcatch|_endif|_endlock|_endloop|_endmethod|_endproc|_endprotect|_endtry|_finally|_for|_gather|_global|_handling|_if|_import|_iter|_leave|_local|_lock|_locking|_loop|_loopbody|_method|_optional|_over|_package|_private|_proc|_protect|_protection|_recursive|_return|_scatter|_self|_super|_then|_thisthread|_throw|_try|_when|_while|_with|_constant|_class|_primitive)\\b"
+        }
+      ]
+    },
+    "helpers": {
+      "patterns": [
+        {
+          "name": "support.function.magik",
+          "match": "\\b(def_slotted_exemplar|def_indexed_exemplar|def_mixin|def_enumeration|def_package|def_property|define_shared_constant|define_shared_variable|define_slot_access|define_slot_externally_readable|define_slot_externally_writable|define_property|load_file)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        { "name": "constant.language.magik", "match": "\\b(_true|_false|_maybe|_unset|_no_way)\\b" }
+      ]
+    },
+    "numbers": {
+      "patterns": [{ "name": "constant.numeric.magik", "match": "\\b[0-9]+(\\.[0-9]+)?\\b" }]
+    },
+    "operators": {
+      "patterns": [
+        { "name": "keyword.operator.assignment.magik", "match": "<<|\\+<<|-<<|\\*<<|/<<" },
+        { "name": "keyword.operator.comparison.magik", "match": "\\b(_is|_isnt|_and|_or|_xor|_andif|_orif|_not|_cf|_div|_mod)\\b" },
+        { "name": "keyword.operator.terminator.magik", "match": "\\$" }
+      ]
+    }
+  }
+}

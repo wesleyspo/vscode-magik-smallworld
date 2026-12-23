@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Magik Load List",
+  "scopeName": "source.magik.loadlist",
+  "patterns": [
+    { "name": "comment.line.number-sign.magik", "match": "#.*$" },
+    { "name": "string.unquoted.magik", "match": "^\\s*\\S+\\.magik\\s*$" }
+  ]
+}

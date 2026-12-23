@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Magik Message",
+  "scopeName": "source.magik.msg",
+  "patterns": [
+    { "name": "comment.line.number-sign.magik", "match": "#.*$" },
+    { "name": "entity.name.type.magik", "match": "^\\$[A-Za-z_][\\w]*" },
+    { "name": "entity.name.function.magik", "match": "^[A-Za-z_][\\w]*" },
+    { "name": "string.unquoted.magik", "match": "^\\t.+$" }
+  ]
+}

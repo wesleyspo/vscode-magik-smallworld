@@ -1,0 +1,7 @@
+demo_module
+	description	Demo Magik module
+	version	20261223
+	requires
+		sw_core
+	end
+end

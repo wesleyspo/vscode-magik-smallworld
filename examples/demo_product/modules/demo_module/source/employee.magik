@@ -1,0 +1,16 @@
+_package sw
+
+## Demo employee exemplar.
+_pragma(classify_level=basic, topic={demo})
+def_slotted_exemplar(:employee,
+	{
+		{:name, _unset}
+	},
+	{})
+$
+
+_pragma(classify_level=basic, topic={demo})
+_method employee.new(name)
+	_return _clone.init(name)
+_endmethod
+$

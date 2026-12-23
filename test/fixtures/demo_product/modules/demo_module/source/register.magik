@@ -1,0 +1,4 @@
+_block
+	sw_module_manager.register_module(:demo_module)
+_endblock
+$

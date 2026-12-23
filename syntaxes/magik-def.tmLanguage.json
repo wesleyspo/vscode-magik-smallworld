@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Magik Definition",
+  "scopeName": "source.magik.module",
+  "patterns": [
+    { "name": "comment.line.number-sign.magik", "match": "#.*$" },
+    { "name": "keyword.control.magik", "match": "^\\s*(module|product|requires|modules|end|version|description|title)\\b" },
+    { "name": "entity.name.type.magik", "match": "^[A-Za-z_][\\w-]*" }
+  ]
+}

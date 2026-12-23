@@ -1,0 +1,7 @@
+demo_product
+	title	Demo Product
+	version	1.0
+	modules
+		demo_module
+	end
+end
