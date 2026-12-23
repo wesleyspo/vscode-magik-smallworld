@@ -1,0 +1,16 @@
+_package sw
+
+_pragma(classify_level=basic, topic={demo})
+_method hr_service.hire(name)
+	_local emp << employee.new(name, 0)
+	emp.display()
+	_self.announce(emp)
+_endmethod
+$
+
+_pragma(classify_level=basic, topic={demo})
+_method hr_service.announce(emp)
+	write(message(:employee_hired))
+	emp.perform(:display)
+_endmethod
+$

@@ -1,0 +1,14 @@
+{
+  "nodes": [
+    { "id": "hr_service.hire", "name": "hire", "owner": "hr_service", "kind": "method", "filePath": "hr_service.magik", "line": 4 },
+    { "id": "employee.display", "name": "display", "owner": "employee", "kind": "method", "filePath": "employee.magik", "line": 30 },
+    { "id": "sql:employee_table", "name": "employee_table", "kind": "table", "language": "sql", "filePath": "schema.sql", "line": 1 }
+  ],
+  "edges": [
+    { "from": "hr_service.hire", "to": "employee.display", "kind": "call", "line": 6 },
+    { "from": "employee.display", "to": "sql:employee_table", "kind": "magik:sql", "line": 33 },
+    { "from": "manager", "to": "employee", "kind": "inherit" },
+    { "from": "demo_module", "to": "sw_core", "kind": "magik:requires_module" },
+    { "from": "employee", "to": "employee.display", "kind": "magik:defines_method" }
+  ]
+}

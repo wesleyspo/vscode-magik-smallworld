@@ -11,7 +11,7 @@ describe("Magik CodeLens", () => {
     expect(lenses.some((lens) => lens.action === "trace" && lens.symbol === "employee.display")).toBe(true);
     expect(lenses.some((lens) => lens.action === "hierarchy" && lens.symbol === "employee")).toBe(true);
     expect(lenses.filter((lens) => lens.symbol === "employee.new").map((lens) => lens.title)).toEqual(
-      expect.arrayContaining(["Compile", "References", "Hierarchy", "Trace"]),
+      expect.arrayContaining(["Compile", "References", "Hierarchy", "Trace", "Call Hierarchy", "Call Graph"]),
     );
   });
 });

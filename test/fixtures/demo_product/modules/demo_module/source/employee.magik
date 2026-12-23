@@ -34,6 +34,14 @@ _method employee.display()
 	_else
 		write("unset")
 	_endif
+	write(message(:employee_label))
+_endmethod
+$
+
+_pragma(classify_level=basic, topic={demo})
+_method employee.greet()
+	_self.display()
+	_return message_handler.human_string(:employee_label)
 _endmethod
 $
 

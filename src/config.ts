@@ -23,6 +23,10 @@ export interface MagikConfig {
   promptPattern: string;
   historySize: number;
   indexExclude: string[];
+  callGraphDepth: number;
+  codegraphyEnabled: "auto" | "on" | "off";
+  codegraphyCliPath: string;
+  codegraphyGraphFile: string;
 }
 
 export function readConfig(): MagikConfig {
@@ -49,5 +53,9 @@ export function readConfig(): MagikConfig {
     promptPattern: config.get<string>("session.promptPattern", "Magik(?:SF)?>\\s*$"),
     historySize: config.get<number>("session.historySize", 200),
     indexExclude: config.get<string[]>("index.exclude", ["**/node_modules/**", "**/.git/**"]),
+    callGraphDepth: config.get<number>("callGraph.depth", 3),
+    codegraphyEnabled: config.get<"auto" | "on" | "off">("codegraphy.enabled", "auto"),
+    codegraphyCliPath: config.get<string>("codegraphy.cliPath", "codegraphy"),
+    codegraphyGraphFile: config.get<string>("codegraphy.graphFile", ""),
   };
 }

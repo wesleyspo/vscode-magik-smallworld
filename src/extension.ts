@@ -4,6 +4,7 @@ import { methodRanges } from "./language/blockDetector";
 import { insertOrUpdatePragma } from "./language/pragma";
 import { scaffoldExemplar, scaffoldMethod } from "./language/wizards";
 import { WorkspaceIndexer } from "./indexer/workspaceIndexer";
+import { loadCodeGraphyGraph, type CodeGraphyGraph } from "./indexer/codegraphyBridge";
 import { MagikDebugAdapterFactory, MagikDebugConfigurationProvider } from "./debug/inlineDebugAdapter";
 import { formatDocument, indentDocument, registerLanguageProviders } from "./providers/languageProviders";
 import { MAGIK_COMMAND_PRESETS } from "./sessions/presets";
@@ -13,6 +14,10 @@ import type { SessionProfile } from "./sessions/types";
 import { ClassBrowserTreeProvider } from "./ui/classBrowserTree";
 import { MethodFinderController } from "./ui/methodFinder";
 import { MagikStatusBar, SessionsTreeProvider } from "./ui/sessionsTree";
+import { registerMsgProviders } from "./language/msgProvider";
+import { CallGraphPanel } from "./views/callGraphPanel";
+import { buildLiveRuntimeQuery, formatLiveRuntimeResult, parseLiveRuntimeOutput } from "./indexer/liveRuntimeQuery";
+import { prepareCallHierarchyTarget } from "./language/callHierarchy";
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const indexer = new WorkspaceIndexer();
@@ -23,9 +28,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const classBrowser = new ClassBrowserTreeProvider(indexer);
   const methodFinder = new MethodFinderController(indexer, sessions);
   const statusBar = new MagikStatusBar(sessions);
+  let codegraphyGraph: CodeGraphyGraph | undefined;
+  const graphProvider = (): CodeGraphyGraph | undefined => codegraphyGraph;
+  const callGraphPanel = new CallGraphPanel(indexer, graphProvider);
+  const msgDiagnostics = vscode.languages.createDiagnosticCollection("magik-msg");
 
-  context.subscriptions.push(diagnostics, statusBar);
-  registerLanguageProviders(context, indexer, diagnostics);
+  context.subscriptions.push(diagnostics, msgDiagnostics, statusBar);
+  registerLanguageProviders(context, indexer, diagnostics, graphProvider);
+  registerMsgProviders(context, indexer, msgDiagnostics);
 
   vscode.window.registerTreeDataProvider("magik.sessions", sessionsTree);
   vscode.window.registerTreeDataProvider("magik.classBrowser", classBrowser);
@@ -39,6 +49,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const config = readConfig();
     const roots = [...(vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath), ...config.productPaths];
     indexer.indexRoots({ roots, exclude: config.indexExclude });
+    const loaded = await loadCodeGraphyGraph({
+      enabled: config.codegraphyEnabled,
+      cliPath: config.codegraphyCliPath,
+      graphFile: config.codegraphyGraphFile || undefined,
+      workspaceRoots: roots,
+    });
+    codegraphyGraph = loaded.graph;
     classBrowser.refresh();
   };
 
@@ -245,6 +262,40 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
   register("magik.nextMethod", () => jumpMethod(1));
   register("magik.previousMethod", () => jumpMethod(-1));
+  register("magik.showCallHierarchy", async () => {
+    await vscode.commands.executeCommand("editor.showCallHierarchy");
+  });
+  register("magik.showCallGraph", async () => {
+    await callGraphPanel.showForEditor(readConfig().callGraphDepth);
+  });
+  register("magik.findCallPath", async () => {
+    await callGraphPanel.findPath();
+  });
+  register("magik.queryLiveRuntimeCalls", async () => {
+    const editor = vscode.window.activeTextEditor;
+    const target = editor
+      ? prepareCallHierarchyTarget(indexer, editor.document.getText(), editor.document.uri.fsPath, editor.selection.active.line + 1, editor.selection.active.character + 1)
+      : undefined;
+    const className =
+      target?.owner ??
+      (await vscode.window.showInputBox({ title: "Exemplar / mixin name", prompt: "Runtime class to inspect" })) ??
+      "";
+    const methodName =
+      target?.name ??
+      (await vscode.window.showInputBox({ title: "Method name", prompt: "Runtime method to inspect", value: currentSymbol() })) ??
+      "";
+    if (!sessions.getActive()) {
+      void vscode.window.showWarningMessage("Start a Magik session to query live method senders and hierarchy.");
+      return;
+    }
+    const result = await sessions.evaluate(buildLiveRuntimeQuery({ className, methodName }), 6000);
+    const parsed = parseLiveRuntimeOutput(result.output);
+    const document = await vscode.workspace.openTextDocument({
+      language: "magik",
+      content: `${formatLiveRuntimeResult(parsed)}\n\n# Session output\n${result.output}`,
+    });
+    await vscode.window.showTextDocument(document, { preview: true });
+  });
   register("magik.toggleEmacsKeybindings", async () => {
     const config = vscode.workspace.getConfiguration("magik");
     const enabled = config.get<boolean>("emacsKeybindings.enabled", true);
@@ -253,7 +304,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   context.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument((document) => {
-      if (document.languageId === "magik" || document.fileName.endsWith("module.def") || document.fileName.endsWith("product.def")) {
+      if (
+        document.languageId === "magik" ||
+        document.languageId === "magik-msg" ||
+        document.fileName.endsWith("module.def") ||
+        document.fileName.endsWith("product.def") ||
+        document.fileName.toLowerCase().endsWith(".msg")
+      ) {
         void reindex();
       }
     }),

@@ -1,4 +1,6 @@
-import type { MagikDefinition, PragmaInfo } from "../language/parser";
+import type { MagikDefinition, PragmaInfo, SourceRange } from "../language/parser";
+import type { MagikCallKind } from "../language/callExtractor";
+import type { MsgEntry, MsgMetadata } from "../language/msgParser";
 import type { LoadList, ModuleDef, ProductDef } from "./defFileParser";
 
 export interface IndexedDefinition extends MagikDefinition {
@@ -7,12 +9,32 @@ export interface IndexedDefinition extends MagikDefinition {
   productName?: string;
 }
 
+export interface IndexedCall {
+  kind: MagikCallKind;
+  name: string;
+  receiver?: string;
+  range: SourceRange;
+  filePath: string;
+  callerKind: "method" | "proc" | "slotAccess" | "global" | "exemplar" | "mixin";
+  callerName: string;
+  callerOwner?: string;
+  callerRange: SourceRange;
+}
+
+export interface IndexedMsgFile {
+  filePath: string;
+  metadata: MsgMetadata;
+  entries: MsgEntry[];
+}
+
 export interface WorkspaceIndexSnapshot {
   definitions: IndexedDefinition[];
   modules: ModuleDef[];
   products: ProductDef[];
   loadLists: LoadList[];
   files: string[];
+  calls: IndexedCall[];
+  messages: IndexedMsgFile[];
 }
 
 export interface MethodFinderQuery {
@@ -44,5 +66,5 @@ export interface MethodFinderHit {
 }
 
 export function emptySnapshot(): WorkspaceIndexSnapshot {
-  return { definitions: [], modules: [], products: [], loadLists: [], files: [] };
+  return { definitions: [], modules: [], products: [], loadLists: [], files: [], calls: [], messages: [] };
 }

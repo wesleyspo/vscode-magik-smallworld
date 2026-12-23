@@ -11,6 +11,14 @@ $
 _pragma(classify_level=advanced, topic={demo})
 _method manager.add_report(person)
 	.reports.add(person)
+	person.display()
+_endmethod
+$
+
+_pragma(classify_level=basic, topic={demo})
+_method manager.describe()
+	_super.display()
+	_self.greet()
 _endmethod
 $
 

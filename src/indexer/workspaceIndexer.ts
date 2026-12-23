@@ -1,10 +1,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { extractFileCalls } from "../language/callExtractor";
+import { parseMsgFile } from "../language/msgParser";
 import { parseMagik } from "../language/parser";
 import { findNearestModuleDef, parseLoadList, parseModuleDef, parseProductDef } from "./defFileParser";
-import { emptySnapshot, type IndexedDefinition, type WorkspaceIndexSnapshot } from "./types";
+import { emptySnapshot, type IndexedCall, type IndexedDefinition, type WorkspaceIndexSnapshot } from "./types";
 
 const MAGIK_FILE = /\.magik$/i;
+const MSG_FILE = /\.msg$/i;
 
 export interface IndexerOptions {
   roots: string[];
@@ -91,10 +94,14 @@ export class WorkspaceIndexer {
     }
 
     for (const filePath of files) {
-      if (!MAGIK_FILE.test(filePath) || !fs.existsSync(filePath)) {
+      if (!fs.existsSync(filePath)) {
         continue;
       }
-      this.addMagikFile(filePath, fs.readFileSync(filePath, "utf8"), snapshot);
+      if (MAGIK_FILE.test(filePath)) {
+        this.addMagikFile(filePath, fs.readFileSync(filePath, "utf8"), snapshot);
+      } else if (MSG_FILE.test(filePath)) {
+        this.addMsgFile(filePath, fs.readFileSync(filePath, "utf8"), snapshot);
+      }
     }
 
     this.snapshot = snapshot;
@@ -103,7 +110,16 @@ export class WorkspaceIndexer {
 
   updateMagikFile(filePath: string, source: string): void {
     this.snapshot.definitions = this.snapshot.definitions.filter((definition) => definition.filePath !== filePath);
+    this.snapshot.calls = this.snapshot.calls.filter((call) => call.filePath !== filePath);
     this.addMagikFile(filePath, source, this.snapshot);
+    if (!this.snapshot.files.includes(filePath)) {
+      this.snapshot.files.push(filePath);
+    }
+  }
+
+  updateMsgFile(filePath: string, source: string): void {
+    this.snapshot.messages = this.snapshot.messages.filter((file) => file.filePath !== filePath);
+    this.addMsgFile(filePath, source, this.snapshot);
     if (!this.snapshot.files.includes(filePath)) {
       this.snapshot.files.push(filePath);
     }
@@ -111,6 +127,8 @@ export class WorkspaceIndexer {
 
   removeFile(filePath: string): void {
     this.snapshot.definitions = this.snapshot.definitions.filter((definition) => definition.filePath !== filePath);
+    this.snapshot.calls = this.snapshot.calls.filter((call) => call.filePath !== filePath);
+    this.snapshot.messages = this.snapshot.messages.filter((file) => file.filePath !== filePath);
     this.snapshot.files = this.snapshot.files.filter((file) => file !== filePath);
   }
 
@@ -160,6 +178,27 @@ export class WorkspaceIndexer {
     return hits;
   }
 
+  findMessage(key: string): Array<{ filePath: string; key: string; text: string; startLine: number; startColumn: number; endLine: number; language?: string }> {
+    const needle = key.replace(/^:/, "").toLowerCase();
+    const hits: Array<{ filePath: string; key: string; text: string; startLine: number; startColumn: number; endLine: number; language?: string }> = [];
+    for (const file of this.snapshot.messages) {
+      for (const entry of file.entries) {
+        if (entry.key.toLowerCase() === needle) {
+          hits.push({
+            filePath: file.filePath,
+            key: entry.key,
+            text: entry.text,
+            startLine: entry.startLine,
+            startColumn: entry.startColumn,
+            endLine: entry.endLine,
+            language: file.metadata.language,
+          });
+        }
+      }
+    }
+    return hits;
+  }
+
   parentsOf(className: string): string[] {
     const seen = new Set<string>();
     const walkParents = (name: string): void => {
@@ -187,6 +226,39 @@ export class WorkspaceIndexer {
     );
   }
 
+  descendantsOf(className: string): string[] {
+    const seen = new Set<string>();
+    const walkChildren = (name: string): void => {
+      for (const child of this.childrenOf(name)) {
+        if (!seen.has(child.name.toLowerCase())) {
+          seen.add(child.name.toLowerCase());
+          walkChildren(child.name);
+        }
+      }
+    };
+    walkChildren(className);
+    return [...seen];
+  }
+
+  resolveMethod(name: string, owner?: string): IndexedDefinition | undefined {
+    if (owner) {
+      const local = this.findDefinitions(name, owner).find((definition) => definition.kind === "method" || definition.kind === "slotAccess");
+      if (local) {
+        return local;
+      }
+      for (const parent of this.parentsOf(owner)) {
+        const inherited = this.findDefinitions(name, parent).find((definition) => definition.kind === "method" || definition.kind === "slotAccess");
+        if (inherited) {
+          return inherited;
+        }
+      }
+    }
+    return (
+      this.findDefinitions(name).find((definition) => definition.kind === "method" || definition.kind === "proc" || definition.kind === "slotAccess" || definition.kind === "global") ??
+      undefined
+    );
+  }
+
   private addMagikFile(filePath: string, source: string, snapshot: WorkspaceIndexSnapshot): void {
     const parsed = parseMagik(source, filePath);
     const moduleDef = findNearestModuleDef(filePath, snapshot.modules);
@@ -199,6 +271,29 @@ export class WorkspaceIndexer {
         productName,
       });
     }
+    for (const call of extractFileCalls(source, filePath)) {
+      const indexed: IndexedCall = {
+        kind: call.kind,
+        name: call.name,
+        receiver: call.receiver,
+        range: call.range,
+        filePath,
+        callerKind: call.caller.kind,
+        callerName: call.caller.name,
+        callerOwner: call.caller.owner,
+        callerRange: call.caller.range,
+      };
+      snapshot.calls.push(indexed);
+    }
+  }
+
+  private addMsgFile(filePath: string, source: string, snapshot: WorkspaceIndexSnapshot): void {
+    const parsed = parseMsgFile(source, filePath);
+    snapshot.messages.push({
+      filePath,
+      metadata: parsed.metadata,
+      entries: parsed.entries,
+    });
   }
 }
 
