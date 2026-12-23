@@ -2,6 +2,17 @@
 
 All notable changes to the Magik Smallworld extension are documented in this file.
 
+## [1.2.0] - 2026-12-23
+
+### Changed
+
+- Modern VS Code shortcuts are now the default. Emacs `F2` / `F3` chords are optional and off unless `magik.emacsKeybindings.enabled` is true.
+
+### Added
+
+- Smallworld core library catalog, receiver-aware completion, slot and pragma completions, Signature Help, and richer hover.
+- Marketplace PNG icon at `assets/icon.png` and a release workflow that packages the VSIX and can publish when `VSCE_PAT` is set.
+
 ## [1.1.0] - 2026-12-23
 
 ### Changed

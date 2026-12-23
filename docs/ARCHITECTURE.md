@@ -4,7 +4,7 @@ The extension is a TypeScript VS Code package bundled with esbuild. Language ana
 
 ```text
 src/
-  language/     lexer, parser, formatter, diagnostics, CodeLens, quick fixes, wizards
+  language/     lexer, parser, formatter, diagnostics, core library, completion, Signature Help
   indexer/      module/product/load_list parsers, workspace index, Method Finder
   sessions/     profile command builder, envScript chaining, Pseudoterminal, presets
   debug/        traceback parser and inline debug adapter

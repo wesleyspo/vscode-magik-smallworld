@@ -27,12 +27,12 @@ Everyday Smallworld Magik workflow in VS Code: open a GIS image, compile methods
 | Task | How |
 | --- | --- |
 | Open an image or `.bat` session | Magik Activity Bar → **Start Session**, or Command Palette `Magik: Start Session` |
-| Compile a method into the live image | `F2 b` or `Ctrl+Enter` |
-| Compile a selection / load a file | `F2 r` / `F2 l` |
-| Open Class Browser / Method Finder | `F3 F3` |
-| Jump to the method source | `F2 j` |
-| Focus the Magik terminal | `F2 g` |
-| Show a traceback | `F2 d` |
+| Compile a method into the live image | `Ctrl+Alt+Enter`, `Ctrl+Shift+M`, or `Ctrl+Alt+B` |
+| Compile a selection / load a file | `Ctrl+Alt+R` / `Ctrl+Alt+L` |
+| Open Class Browser / Method Finder | `Ctrl+Alt+M` |
+| Jump to the method source | `F12` or `Ctrl+Alt+J` |
+| Focus the Magik terminal | `Ctrl+Alt+G` |
+| Show a traceback | `Ctrl+Alt+D` |
 
 Start with [docs/README.pt-BR.md](docs/README.pt-BR.md) or [docs/README.en.md](docs/README.en.md). Both guides put daily analyst tasks first, then the full command reference.
 
@@ -42,35 +42,38 @@ Start with [docs/README.pt-BR.md](docs/README.pt-BR.md) or [docs/README.en.md](d
 | --- | --- |
 | Sessions | Open/closed images, `gis_aliases`, `runalias` / `gis` / `sw_magik_*`, custom `.bat` launchers, `envScript` chaining |
 | Transmit | Method/block, buffer, region, `load_file`, module reload, apropos, trace, traceback |
-| Class Browser | `F3 F3` Method Finder, workspace index, optional live `method_finder`, `F2 j` jump |
-| Editor | CodeLens, quick fixes, formatter, diagnostics, hover, completion, type hierarchy |
+| Class Browser | `Ctrl+Alt+M` Method Finder, workspace index, optional live `method_finder`, `F12` / `Ctrl+Alt+J` jump |
+| Editor | CodeLens, quick fixes, formatter, diagnostics, hover, Signature Help, receiver-aware completion, type hierarchy |
 | Debug | `type: "magik"` launch/attach, breakpoints, Debug Console, `!traceback!` stacks |
 
 ## Workflow
 
 ```mermaid
 flowchart LR
-  Editor[Magik editor] -->|F2 b / F2 r / F2 l| Session[Live Magik session]
-  Editor -->|F3 F3| Browser[Class Browser / Method Finder]
-  Browser -->|F2 j| Editor
-  Session -->|F2 d traceback| Editor
+  Editor[Magik editor] -->|Ctrl+Alt+Enter / R / L| Session[Live Magik session]
+  Editor -->|Ctrl+Alt+M| Browser[Class Browser / Method Finder]
+  Browser -->|F12 / Ctrl+Alt+J| Editor
+  Session -->|Ctrl+Alt+D traceback| Editor
   Session -->|Debug Console| Editor
 ```
 
-## Emacs → VS Code cheat sheet
+## Default VS Code shortcuts
 
-| Smallworld Emacs | VS Code |
+| Action | Shortcut |
 | --- | --- |
-| `F2 b` transmit method/block | `F2 b` |
-| `F2 F2` / buffer transmit | `F2 F2` or `F2 Shift+B` |
-| `F2 r` transmit region | `F2 r` |
-| `F2 l` load file | `F2 l` |
-| `F3 F3` Class Browser | `F3 F3` |
-| `F3 j` / jump to source | `F2 j` |
-| Switch to GIS buffer | `F2 g` |
-| Traceback | `F2 d` |
-| Trace method | `F2 t` |
-| `F2 z` legacy Method Finder | `F2 z` (secondary) |
+| Class Browser / Method Finder | `Ctrl+Alt+M` |
+| Compile method or block | `Ctrl+Alt+Enter`, `Ctrl+Shift+M`, `Ctrl+Alt+B` |
+| Transmit region | `Ctrl+Alt+R` |
+| Load file | `Ctrl+Alt+L` |
+| Focus Magik terminal | `Ctrl+Alt+G` |
+| Traceback | `Ctrl+Alt+D` |
+| Trace / untrace | `Ctrl+Alt+T` |
+| Insert / edit `_pragma` | `Ctrl+Alt+P` |
+| Apropos | `Ctrl+Alt+A` |
+| Reload module | `Ctrl+Alt+U` |
+| Jump to definition | `F12` or `Ctrl+Alt+J` |
+
+Emacs chords (`F3 F3`, `F2 b`, `F2 j`, …) stay available after setting `"magik.emacsKeybindings.enabled": true`. See [docs/EMACS_MIGRATION.md](docs/EMACS_MIGRATION.md).
 
 ## Quick start
 
@@ -78,7 +81,7 @@ flowchart LR
 npm ci
 npm run compile
 npm run package
-code --install-extension vscode-magik-smallworld-1.1.0.vsix
+code --install-extension vscode-magik-smallworld-1.2.0.vsix
 ```
 
 ```json

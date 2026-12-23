@@ -11,7 +11,7 @@ export interface MagikCodeLens {
 }
 
 const ACTION_TITLES: Record<MagikLensAction, string> = {
-  compile: "Compile (F2 b)",
+  compile: "Compile",
   references: "References",
   hierarchy: "Hierarchy",
   trace: "Trace",

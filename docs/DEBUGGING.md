@@ -5,19 +5,19 @@
 Magik sessions compile methods as they are loaded. From a `.magik` editor:
 
 1. Start or attach a session.
-2. Place the cursor in a method and press `F2 b` or `Ctrl+Enter`.
+2. Place the cursor in a method and press `Ctrl+Alt+Enter` or `Ctrl+Enter`.
 3. The extension sends the enclosing `_pragma` + `_method` … `_endmethod` (or exemplar / `_block`) and ensures a `$` terminator.
 4. Watch the Magik terminal for compiler messages.
 
 Other transmit commands:
 
-- `F2 r` — selection / region
-- `F2 l` — `load_file("<path>")$`
-- `F2 m` — reload the nearest `module.def`
-- `F2 d` — `!traceback!$`
-- `F2 t` — trace / untrace the method at the cursor
-- `F2 a` — apropos in the live session
-- `F2 g` — focus the Magik terminal
+- `Ctrl+Alt+R` — selection / region
+- `Ctrl+Alt+L` — `load_file("<path>")$`
+- `Ctrl+Alt+U` — reload the nearest `module.def`
+- `Ctrl+Alt+D` — `!traceback!$`
+- `Ctrl+Alt+T` — trace / untrace the method at the cursor
+- `Ctrl+Alt+A` — apropos in the live session
+- `Ctrl+Alt+G` — focus the Magik terminal
 
 ## Debug adapter
 
@@ -58,7 +58,7 @@ Attach uses the active Sessions view entry. Launch starts the named `magik.sessi
 
 ## Tracebacks
 
-`Magik: Show Traceback` (`F2 d`) transmits `!traceback!$`. Enable numbered frames in the session with:
+`Magik: Show Traceback` (`Ctrl+Alt+D`) transmits `!traceback!$`. Enable numbered frames in the session with:
 
 ```magik
 !snapshot_traceback?! << _true

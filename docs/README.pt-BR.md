@@ -47,35 +47,35 @@ Launcher `.bat` corporativo:
 O `envScript` roda na mesma sessão `cmd.exe` / PowerShell / shell **antes** do launcher, para herdar variáveis como `APPLICATION_ENVIRONMENT`, datastore e `SMALLWORLD_GIS`.
 
 4. Abra a Activity Bar **Magik** e clique em **Start Session**.
-5. A visão Sessions e a barra de status mostram a sessão ativa. Use `F2 g` para focar o terminal Magik.
+5. A visão Sessions e a barra de status mostram a sessão ativa. Use `Ctrl+Alt+G` para focar o terminal Magik.
 
-### 2. Compilar métodos em tempo real (`F2 b`, `F2 r`, `F2 l`)
+### 2. Compilar métodos em tempo real (`Ctrl+Alt+Enter`, `Ctrl+Alt+R`, `Ctrl+Alt+L`)
 
 1. Inicie ou selecione uma sessão.
-2. Posicione o cursor em um método e pressione **`F2 b`** ou `Ctrl+Enter`. A extensão envia o `_pragma` + `_method` / exemplar / `_block` e acrescenta `$` quando necessário.
-3. Selecione um trecho e pressione **`F2 r`** para transmitir só a região.
-4. Pressione **`F2 l`** para enviar `load_file("<caminho>")$`.
-5. Pressione **`F2 F2`** ou **`F2 Shift+B`** para transmitir o buffer inteiro.
-6. Pressione **`F2 m`** para recarregar o módulo mais próximo com `sw_module_manager.load_module(:nome)$`.
+2. Posicione o cursor em um método e pressione **`Ctrl+Alt+Enter`**, `Ctrl+Shift+M` ou `Ctrl+Alt+B`. A extensão envia o `_pragma` + `_method` / exemplar / `_block` e acrescenta `$` quando necessário.
+3. Selecione um trecho e pressione **`Ctrl+Alt+R`** para transmitir só a região.
+4. Pressione **`Ctrl+Alt+L`** para enviar `load_file("<caminho>")$`.
+5. Use o comando **Magik: Transmit Buffer** para enviar o buffer inteiro.
+6. Pressione **`Ctrl+Alt+U`** para recarregar o módulo mais próximo com `sw_module_manager.load_module(:nome)$`.
 
 Acompanhe as mensagens do compilador no terminal Magik.
 
-### 3. Buscar métodos no Class Browser / Method Finder (`F3 F3`) e pular para o código (`F2 j`)
+### 3. Buscar métodos no Class Browser / Method Finder (`Ctrl+Alt+M`) e pular para o código (`F12` / `Ctrl+Alt+J`)
 
-1. Pressione **`F3 F3`**. O Class Browser abre e o Method Finder pede a consulta.
+1. Pressione **`Ctrl+Alt+M`**. O Class Browser abre e o Method Finder pede a consulta.
 2. Digite o nome do método, `exemplar.metodo` ou flags como `asset.display *b *loc`.
 3. Selecione um resultado para abrir o arquivo fonte.
-4. Pressione **`F2 j`** para ir à definição sob o cursor ou voltar ao último resultado do Method Finder.
+4. Pressione **`F12`** ou **`Ctrl+Alt+J`** para ir à definição sob o cursor ou voltar ao último resultado do Method Finder.
 
-`F2 z` continua disponível como atalho secundário do Method Finder.
+Quem preferir o Emacs pode ativar `F3 F3` e `F2 j` com `magik.emacsKeybindings.enabled`.
 
 ### 4. Debugar na sessão ativa
 
 1. Abra **Run and Debug** e escolha **Attach to Active Magik Session**, ou lance um perfil.
 2. Marque breakpoints em um arquivo `.magik`.
-3. Pressione **`F2 d`** para enviar `!traceback!$`.
+3. Pressione **`Ctrl+Alt+D`** para enviar `!traceback!$`.
 4. Use o Debug Console para avaliar Magik na sessão ao vivo.
-5. Pressione **`F2 t`** para ligar ou desligar o trace do método no cursor.
+5. Pressione **`Ctrl+Alt+T`** para ligar ou desligar o trace do método no cursor.
 6. Use **Magik: Session Command Presets** para `system.gc()`, módulos carregados, `show_slots` e outros comandos de um clique.
 
 ### 5. Formatar código, navegar por referências e explorar hierarquia
@@ -83,8 +83,9 @@ Acompanhe as mensagens do compilador no terminal Magik.
 1. Formate o arquivo com o formatador Magik (`Shift+Alt+F`).
 2. Use **Go to Definition**, **Find All References** e o hover para ver pragma, módulo e pais.
 3. Abra **Type Hierarchy** ou a árvore Class Browser para percorrer Produtos → Módulos → Exemplares → Métodos entre pastas.
-4. O CodeLens acima de `_method`, `def_slotted_exemplar` e `def_mixin` oferece **Compile (F2 b)**, **References**, **Hierarchy** e **Trace**.
-5. O Quick Fix (`Ctrl+.`) insere `_pragma` ausente, acrescenta `$` ou fecha `_endmethod` / `_endif` / `_endloop` / `_endblock`.
+4. O CodeLens acima de `_method`, `def_slotted_exemplar` e `def_mixin` oferece **Compile**, **References**, **Hierarchy** e **Trace**.
+5. O autocomplete reconhece o receptor (`_self.`, `_super.`, `rope.`, locais de `rope.new()`), inclui métodos herdados e slots, e o Signature Help aparece ao digitar chamadas. O hover mostra assinatura, herança, pragma, módulo e comentários `##`.
+6. O Quick Fix (`Ctrl+.`) insere `_pragma` ausente, acrescenta `$` ou fecha `_endmethod` / `_endif` / `_endloop` / `_endblock`.
 
 ---
 
@@ -97,22 +98,22 @@ Acompanhe as mensagens do compilador no terminal Magik.
 | `magik.startSession` | Inicia um perfil de sessão |
 | `magik.stopSession` / `magik.restartSession` | Para ou reinicia a sessão |
 | `magik.selectActiveSession` | Escolhe a sessão ativa |
-| `magik.focusSession` | Foca o terminal Magik (`F2 g`) |
-| `magik.transmitMethod` / `magik.transmitMethodOrBlock` | Transmite método, exemplar ou bloco (`F2 b`) |
-| `magik.transmitBuffer` | Transmite o buffer (`F2 F2`) |
-| `magik.transmitRegion` | Transmite a seleção (`F2 r`) |
-| `magik.loadFile` | Executa `load_file` (`F2 l`) |
-| `magik.loadModule` | Recarrega o módulo (`F2 m`) |
-| `magik.jumpToDefinition` | Pula para o fonte (`F2 j`) |
-| `magik.openClassBrowser` | Abre Class Browser / Method Finder (`F3 F3`) |
-| `magik.methodFinder` | Method Finder em QuickPick (`F2 z`) |
+| `magik.focusSession` | Foca o terminal Magik (`Ctrl+Alt+G`) |
+| `magik.transmitMethod` / `magik.transmitMethodOrBlock` | Transmite método, exemplar ou bloco (`Ctrl+Alt+Enter`) |
+| `magik.transmitBuffer` | Transmite o buffer |
+| `magik.transmitRegion` | Transmite a seleção (`Ctrl+Alt+R`) |
+| `magik.loadFile` | Executa `load_file` (`Ctrl+Alt+L`) |
+| `magik.loadModule` | Recarrega o módulo (`Ctrl+Alt+U`) |
+| `magik.jumpToDefinition` | Pula para o fonte (`F12` / `Ctrl+Alt+J`) |
+| `magik.openClassBrowser` | Abre Class Browser / Method Finder (`Ctrl+Alt+M`) |
+| `magik.methodFinder` | Method Finder em QuickPick |
 | `magik.openMethodFinderPanel` | Painel web do Method Finder |
-| `magik.showTraceback` | Envia `!traceback!$` (`F2 d`) |
-| `magik.toggleTrace` | Trace / untrace do método (`F2 t`) |
-| `magik.insertPragma` | Insere ou atualiza `_pragma` (`F2 p`) |
-| `magik.apropos` | Busca apropos na sessão (`F2 a`) |
+| `magik.showTraceback` | Envia `!traceback!$` (`Ctrl+Alt+D`) |
+| `magik.toggleTrace` | Trace / untrace do método (`Ctrl+Alt+T`) |
+| `magik.insertPragma` | Insere ou atualiza `_pragma` (`Ctrl+Alt+P`) |
+| `magik.apropos` | Busca apropos na sessão (`Ctrl+Alt+A`) |
 | `magik.inspectSymbol` | Avalia o símbolo no cursor |
-| `magik.interruptSession` | Interrompe a sessão (`F2 i`) |
+| `magik.interruptSession` | Interrompe a sessão |
 | `magik.commandPresets` | Comandos Magik de um clique |
 | `magik.reloadModifiedModules` | Recarrega módulos alterados |
 | `magik.scaffoldExemplar` | Gera `def_slotted_exemplar` |
@@ -120,26 +121,25 @@ Acompanhe as mensagens do compilador no terminal Magik.
 | `magik.reindexWorkspace` | Reindexa o workspace |
 | `magik.nextMethod` / `magik.previousMethod` | Navega entre métodos |
 
-### Atalhos — Emacs Smallworld vs VS Code
+### Atalhos padrão do VS Code
 
-| Acorde | Comando no VS Code |
+| Atalho | Comando |
 | --- | --- |
-| `F3 F3` | Abrir Class Browser / Method Finder |
-| `F2 b` | Transmitir método ou bloco |
-| `F2 F2` / `F2 Shift+B` | Transmitir buffer |
-| `F2 r` | Transmitir região |
-| `F2 l` | Carregar arquivo |
-| `F2 j` | Ir para a definição |
-| `F2 g` | Focar o terminal Magik |
-| `F2 d` | Mostrar traceback |
-| `F2 t` | Trace / untrace do método |
-| `F2 p` | Inserir ou atualizar `_pragma` |
-| `F2 a` | Apropos |
-| `F2 m` | Carregar / recarregar módulo |
-| `F2 z` | Atalho secundário do Method Finder |
-| `Ctrl+Enter` | Transmitir método ou bloco |
+| `Ctrl+Alt+M` | Abrir Class Browser / Method Finder |
+| `Ctrl+Alt+Enter` / `Ctrl+Shift+M` / `Ctrl+Alt+B` | Transmitir método ou bloco |
+| `Ctrl+Alt+R` | Transmitir região |
+| `Ctrl+Alt+L` | Carregar arquivo |
+| `Ctrl+Alt+J` / `F12` | Ir para a definição |
+| `Ctrl+Alt+G` | Focar o terminal Magik |
+| `Ctrl+Alt+D` | Mostrar traceback |
+| `Ctrl+Alt+T` | Trace / untrace do método |
+| `Ctrl+Alt+P` | Inserir ou atualizar `_pragma` |
+| `Ctrl+Alt+A` | Apropos |
+| `Ctrl+Alt+U` | Carregar / recarregar módulo |
 
-Desligue os acordes com `"magik.emacsKeybindings.enabled": false`.
+### Atalhos Emacs opcionais
+
+Defina `"magik.emacsKeybindings.enabled": true` para restaurar `F3 F3`, `F2 b`, `F2 j`, `F2 r`, `F2 l`, `F2 g`, `F2 d`, `F2 t`, `F2 p`, `F2 a` e `F2 m`.
 
 ### CodeLens, Quick Fixes, diagnósticos e snippets
 
@@ -156,7 +156,7 @@ Desligue os acordes com `"magik.emacsKeybindings.enabled": false`.
 | `magik.productPaths` | Árvores extras para indexar |
 | `magik.sessionProfiles` | Perfis de inicialização |
 | `magik.defaultSessionProfile` | Perfil padrão |
-| `magik.emacsKeybindings.enabled` | Liga/desliga acordes `F2` / `F3` |
+| `magik.emacsKeybindings.enabled` | Acordes Emacs `F2` / `F3` opcionais (padrão `false`) |
 | `magik.format.*` | Indentação e `$` |
 | `magik.diagnostics.*` | `$` e `_pragma` ausentes |
 | `magik.methodFinder.*` | Busca local, live ou combinada |

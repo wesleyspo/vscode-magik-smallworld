@@ -1,22 +1,33 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { EMACS_KEYBINDING_CATALOG } from "../src/commands/catalog";
+import { EMACS_KEYBINDING_CATALOG, MODERN_KEYBINDING_CATALOG } from "../src/commands/catalog";
 import { insertOrUpdatePragma } from "../src/language/pragma";
 import { MAGIK_COMMAND_PRESETS } from "../src/sessions/presets";
 import { scaffoldExemplar, scaffoldMethod } from "../src/language/wizards";
 
-describe("Emacs keybinding catalog", () => {
+describe("keybinding catalogs", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8")) as {
-    contributes: { keybindings: Array<{ key: string; command: string }> };
+    contributes: {
+      keybindings: Array<{ key: string; command: string; when?: string }>;
+      configuration: { properties: { "magik.emacsKeybindings.enabled": { default: boolean } } };
+    };
   };
 
-  it("exposes F3 F3 as the primary Class Browser shortcut and the everyday F2 chords", () => {
-    for (const entry of EMACS_KEYBINDING_CATALOG) {
-      expect(pkg.contributes.keybindings.some((binding) => binding.key === entry.key && binding.command === entry.command)).toBe(true);
+  it("defaults Emacs mode to off and exposes modern VS Code shortcuts", () => {
+    expect(pkg.contributes.configuration.properties["magik.emacsKeybindings.enabled"].default).toBe(false);
+    for (const entry of MODERN_KEYBINDING_CATALOG) {
+      const binding = pkg.contributes.keybindings.find((item) => item.key === entry.key && item.command === entry.command);
+      expect(binding).toBeDefined();
+      expect(binding?.when ?? "").not.toContain("emacsKeybindings.enabled");
     }
-    const classBrowser = pkg.contributes.keybindings.find((binding) => binding.key === "f3 f3");
-    expect(classBrowser?.command).toBe("magik.openClassBrowser");
+  });
+
+  it("keeps Emacs chords gated behind the optional toggle", () => {
+    for (const entry of EMACS_KEYBINDING_CATALOG) {
+      const binding = pkg.contributes.keybindings.find((item) => item.key === entry.key && item.command === entry.command);
+      expect(binding?.when).toContain("config.magik.emacsKeybindings.enabled");
+    }
   });
 });
 

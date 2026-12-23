@@ -28,7 +28,7 @@ export function readConfig(): MagikConfig {
     productPaths: config.get<string[]>("productPaths", []),
     sessionProfiles: config.get<SessionProfile[]>("sessionProfiles", []),
     defaultSessionProfile: config.get<string>("defaultSessionProfile", ""),
-    emacsKeybindingsEnabled: config.get<boolean>("emacsKeybindings.enabled", true),
+    emacsKeybindingsEnabled: config.get<boolean>("emacsKeybindings.enabled", false),
     indentSize: config.get<number>("format.indentSize", 4),
     insertSpaces: config.get<boolean>("format.insertSpaces", true),
     dollarOnOwnLine: config.get<boolean>("format.dollarOnOwnLine", false),

@@ -1,13 +1,37 @@
 # Emacs to VS Code Migration
 
-This extension follows the Smallworld Emacs workflow (`magik-mode`, `gis-mode`, `cb-mode` / `method_finder`). Chord keys stay behind `F2` / `F3` when `magik.emacsKeybindings.enabled` is true.
+Modern VS Code shortcuts are the default. Smallworld Emacs chords (`F2` / `F3`) are optional and stay off until you set `magik.emacsKeybindings.enabled` to `true`.
 
-## Keybinding map
+## Default VS Code shortcuts
 
-| Smallworld Emacs | VS Code | Command |
+| Action | VS Code | Command |
+| --- | --- | --- |
+| Class Browser / Method Finder | `Ctrl+Alt+M` | `magik.openClassBrowser` |
+| Transmit method/block | `Ctrl+Alt+Enter`, `Ctrl+Shift+M`, `Ctrl+Alt+B` | `magik.transmitMethod` |
+| Transmit region | `Ctrl+Alt+R` | `magik.transmitRegion` |
+| Load file | `Ctrl+Alt+L` | `magik.loadFile` |
+| Jump to source | `F12` or `Ctrl+Alt+J` | Go to Definition / `magik.jumpToDefinition` |
+| Focus Magik terminal | `Ctrl+Alt+G` | `magik.focusSession` |
+| Traceback | `Ctrl+Alt+D` | `magik.showTraceback` |
+| Trace method | `Ctrl+Alt+T` | `magik.toggleTrace` |
+| Pragma | `Ctrl+Alt+P` | `magik.insertPragma` |
+| Apropos | `Ctrl+Alt+A` | `magik.apropos` |
+| Reload module | `Ctrl+Alt+U` | `magik.loadModule` |
+
+## Optional Emacs chords
+
+Enable with:
+
+```json
+{
+  "magik.emacsKeybindings.enabled": true
+}
+```
+
+| Smallworld Emacs | Optional VS Code chord | Command |
 | --- | --- | --- |
 | `F3 F3` Class Browser | `F3 F3` | Open Class Browser / Method Finder |
-| `F2 b` transmit method/block | `F2 b` or `Ctrl+Enter` | Transmit current method / exemplar / block |
+| `F2 b` transmit method/block | `F2 b` | Transmit current method / exemplar / block |
 | Buffer transmit | `F2 F2` or `F2 Shift+B` | Transmit buffer |
 | `F2 r` transmit region | `F2 r` | Transmit selection |
 | Load file | `F2 l` | `load_file("<path>")$` |
@@ -25,20 +49,8 @@ This extension follows the Smallworld Emacs workflow (`magik-mode`, `gis-mode`, 
 | Emacs | VS Code |
 | --- | --- |
 | `*gis*` / Magik shell buffer | Magik Pseudoterminal in the Sessions view |
-| `F2 b` transmit | Smart chunk detection: pragma + `_method` / exemplar / `_block` + `$` |
+| Transmit method | Smart chunk detection: pragma + `_method` / exemplar / `_block` + `$` |
 | Class Browser `method_finder` | Dual-mode Method Finder: workspace index + optional live process |
 | Family tree | Type hierarchy provider and Class Browser inheritance nodes |
 | `gis_aliases` + `runalias` | `magik.sessionProfiles` |
 | Custom site `.bat` files | `kind: "custom"` launchers with optional `envScript` |
-
-## Suggested settings for Emacs users
-
-```json
-{
-  "magik.emacsKeybindings.enabled": true,
-  "editor.tabSize": 4,
-  "editor.insertSpaces": true
-}
-```
-
-Disable the chords if they clash with another extension: set `magik.emacsKeybindings.enabled` to `false`. `Ctrl+Enter` still transmits the current method.

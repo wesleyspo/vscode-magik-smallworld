@@ -4,7 +4,7 @@ import { collectMagikCodeLenses } from "../language/codeLens";
 import { diagnoseMagik } from "../language/diagnostics";
 import { formatMagik, formatMagikRange } from "../language/formatter";
 import { collectMagikQuickFixes } from "../language/quickFixes";
-import { MAGIK_KEYWORDS, DEFINITION_HELPERS, PRAGMA_CLASSIFY_LEVELS } from "../language/keywords";
+import { collectCompletions, resolveHover, resolveSignature } from "../language/intelligence";
 import { parseMagik } from "../language/parser";
 import type { IndexedDefinition } from "../indexer/types";
 import type { WorkspaceIndexer } from "../indexer/workspaceIndexer";
@@ -18,7 +18,8 @@ export function registerLanguageProviders(context: vscode.ExtensionContext, inde
     vscode.languages.registerDefinitionProvider(MAGIK_SELECTOR, new MagikDefinitionProvider(indexer)),
     vscode.languages.registerReferenceProvider(MAGIK_SELECTOR, new MagikReferenceProvider(indexer)),
     vscode.languages.registerHoverProvider(MAGIK_SELECTOR, new MagikHoverProvider(indexer)),
-    vscode.languages.registerCompletionItemProvider(MAGIK_SELECTOR, new MagikCompletionProvider(indexer), ".", ":", "_"),
+    vscode.languages.registerCompletionItemProvider(MAGIK_SELECTOR, new MagikCompletionProvider(indexer), ".", ":", "_", "="),
+    vscode.languages.registerSignatureHelpProvider(MAGIK_SELECTOR, new MagikSignatureHelpProvider(indexer), "(", ","),
     vscode.languages.registerDocumentSymbolProvider(MAGIK_SELECTOR, new MagikDocumentSymbolProvider()),
     vscode.languages.registerWorkspaceSymbolProvider(new MagikWorkspaceSymbolProvider(indexer)),
     vscode.languages.registerTypeHierarchyProvider(MAGIK_SELECTOR, new MagikTypeHierarchyProvider(indexer)),
@@ -141,25 +142,29 @@ class MagikHoverProvider implements vscode.HoverProvider {
     if (!word) {
       return undefined;
     }
-    const hits = this.indexer.findDefinitions(word.name, word.owner);
-    const hit = hits[0];
-    if (!hit) {
+    const info = resolveHover(word.name, word.owner, this.indexer);
+    if (!info) {
       return undefined;
     }
     const md = new vscode.MarkdownString();
-    md.appendMarkdown(`**${hit.owner ? `${hit.owner}.` : ""}${hit.name}**  \n`);
-    md.appendMarkdown(`${hit.kind}${hit.moduleName ? ` · module \`${hit.moduleName}\`` : ""}${hit.packageName ? ` · package \`${hit.packageName}\`` : ""}  \n`);
-    if (hit.parameters.length > 0) {
-      md.appendMarkdown(`Parameters: \`${hit.parameters.map((parameter) => parameter.name).join(", ")}\`  \n`);
+    md.appendMarkdown(`**${info.title}**  \n`);
+    if (info.signature) {
+      md.appendMarkdown(`\`${info.signature}\`  \n`);
     }
-    if (hit.pragma) {
-      md.appendMarkdown(`Pragma: \`${hit.pragma.raw}\`  \n`);
+    if (info.receiver) {
+      md.appendMarkdown(`Receiver: \`${info.receiver}\`  \n`);
     }
-    if (hit.parents.length > 0) {
-      md.appendMarkdown(`Parents: ${hit.parents.map((parent) => `\`${parent}\``).join(", ")}  \n`);
+    if (info.inheritance.length > 0) {
+      md.appendMarkdown(`Inheritance: ${info.inheritance.map((item) => `\`${item}\``).join(" → ")}  \n`);
     }
-    if (hit.docs.length > 0) {
-      md.appendMarkdown(`\n${hit.docs.join("\n")}`);
+    if (info.pragma) {
+      md.appendMarkdown(`Pragma: \`${info.pragma}\`  \n`);
+    }
+    if (info.origin) {
+      md.appendMarkdown(`Origin: ${info.origin}  \n`);
+    }
+    if (info.docs.length > 0) {
+      md.appendMarkdown(`\n${info.docs.map((line) => `## ${line}`).join("\n")}`);
     }
     return new vscode.Hover(md);
   }
@@ -169,37 +174,47 @@ class MagikCompletionProvider implements vscode.CompletionItemProvider {
   constructor(private readonly indexer: WorkspaceIndexer) {}
 
   provideCompletionItems(document: vscode.TextDocument, position: vscode.Position): vscode.CompletionItem[] {
-    const items: vscode.CompletionItem[] = [];
-    for (const keyword of MAGIK_KEYWORDS) {
-      items.push(new vscode.CompletionItem(keyword, vscode.CompletionItemKind.Keyword));
-    }
-    for (const helper of DEFINITION_HELPERS) {
-      items.push(new vscode.CompletionItem(helper, vscode.CompletionItemKind.Function));
-    }
-    for (const level of PRAGMA_CLASSIFY_LEVELS) {
-      items.push(new vscode.CompletionItem(level, vscode.CompletionItemKind.EnumMember));
-    }
-    const line = document.lineAt(position.line).text.slice(0, position.character);
-    const ownerMatch = /([A-Za-z_!][\w!?]*)\.$/.exec(line);
-    const definitions = this.indexer.getSnapshot().definitions;
-    for (const definition of definitions) {
-      if (definition.kind === "pragma" || definition.kind === "package") {
-        continue;
-      }
-      if (ownerMatch && definition.owner && definition.owner !== ownerMatch[1]) {
-        continue;
-      }
+    return collectCompletions(document.getText(), position.line + 1, position.character + 1, this.indexer).map((entry) => {
       const kind =
-        definition.kind === "method"
+        entry.kind === "method"
           ? vscode.CompletionItemKind.Method
-          : definition.kind === "exemplar" || definition.kind === "mixin"
+          : entry.kind === "class"
             ? vscode.CompletionItemKind.Class
-            : vscode.CompletionItemKind.Field;
-      const item = new vscode.CompletionItem(definition.name, kind);
-      item.detail = definition.owner ? `${definition.owner}.${definition.name}` : definition.kind;
-      items.push(item);
+            : entry.kind === "slot"
+              ? vscode.CompletionItemKind.Field
+              : entry.kind === "pragma"
+                ? vscode.CompletionItemKind.EnumMember
+                : entry.kind === "keyword"
+                  ? vscode.CompletionItemKind.Keyword
+                  : vscode.CompletionItemKind.Function;
+      const item = new vscode.CompletionItem(entry.label, kind);
+      item.detail = entry.detail;
+      if (entry.documentation) {
+        item.documentation = new vscode.MarkdownString(entry.documentation);
+      }
+      if (entry.insertText) {
+        item.insertText = entry.insertText;
+      }
+      return item;
+    });
+  }
+}
+
+class MagikSignatureHelpProvider implements vscode.SignatureHelpProvider {
+  constructor(private readonly indexer: WorkspaceIndexer) {}
+
+  provideSignatureHelp(document: vscode.TextDocument, position: vscode.Position): vscode.SignatureHelp | undefined {
+    const signature = resolveSignature(document.getText(), position.line + 1, position.character + 1, this.indexer);
+    if (!signature) {
+      return undefined;
     }
-    return items;
+    const help = new vscode.SignatureHelp();
+    const info = new vscode.SignatureInformation(signature.label, new vscode.MarkdownString(signature.documentation));
+    info.parameters = signature.parameters.map((parameter) => new vscode.ParameterInformation(parameter));
+    help.signatures = [info];
+    help.activeSignature = 0;
+    help.activeParameter = Math.min(signature.activeParameter, Math.max(signature.parameters.length - 1, 0));
+    return help;
   }
 }
 

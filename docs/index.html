@@ -100,7 +100,7 @@
 
   <div class="hero">
     <h1 data-i18n="heroTitle">O fluxo Magik do analista, agora no VS Code</h1>
-    <p data-i18n="heroText">Abra a imagem, compile o método com F2 b, busque no Class Browser com F3 F3 e pule para o fonte com F2 j.</p>
+    <p data-i18n="heroText">Abra a imagem, compile o método com Ctrl+Alt+Enter, busque no Class Browser com Ctrl+Alt+M e pule para o fonte com F12.</p>
   </div>
 
   <main>
@@ -113,15 +113,15 @@
         </article>
         <article class="card">
           <h3 data-i18n="d2t">2. Compilar métodos</h3>
-          <p><kbd>F2 b</kbd> <span data-i18n="d2">transmite o método. </span><kbd>F2 r</kbd> <span data-i18n="d2b">envia a seleção. </span><kbd>F2 l</kbd> <span data-i18n="d2c">carrega o arquivo.</span></p>
+          <p><kbd>Ctrl+Alt+Enter</kbd> <span data-i18n="d2">transmite o método. </span><kbd>Ctrl+Alt+R</kbd> <span data-i18n="d2b">envia a seleção. </span><kbd>Ctrl+Alt+L</kbd> <span data-i18n="d2c">carrega o arquivo.</span></p>
         </article>
         <article class="card">
           <h3 data-i18n="d3t">3. Class Browser</h3>
-          <p><kbd>F3 F3</kbd> <span data-i18n="d3">abre a busca. </span><kbd>F2 j</kbd> <span data-i18n="d3b">pula para o código.</span></p>
+          <p><kbd>Ctrl+Alt+M</kbd> <span data-i18n="d3">abre a busca. </span><kbd>F12</kbd> <span data-i18n="d3b">pula para o código.</span></p>
         </article>
         <article class="card">
           <h3 data-i18n="d4t">4. Debug</h3>
-          <p><kbd>F2 d</kbd> <span data-i18n="d4">mostra o traceback. </span><kbd>F2 t</kbd> <span data-i18n="d4b">liga o trace. </span><kbd>F2 g</kbd> <span data-i18n="d4c">foca o terminal.</span></p>
+          <p><kbd>Ctrl+Alt+D</kbd> <span data-i18n="d4">mostra o traceback. </span><kbd>Ctrl+Alt+T</kbd> <span data-i18n="d4b">liga o trace. </span><kbd>Ctrl+Alt+G</kbd> <span data-i18n="d4c">foca o terminal.</span></p>
         </article>
         <article class="card">
           <h3 data-i18n="d5t">5. Navegar e formatar</h3>
@@ -131,22 +131,23 @@
     </section>
 
     <section id="keys">
-      <h2 data-i18n="keysTitle">Atalhos Emacs → VS Code</h2>
+      <h2 data-i18n="keysTitle">Atalhos padrão do VS Code</h2>
       <table>
         <thead>
-          <tr><th>Emacs</th><th>VS Code</th><th data-i18n="action">Ação</th></tr>
+          <tr><th data-i18n="defaultKey">Atalho padrão</th><th data-i18n="emacsKey">Emacs opcional</th><th data-i18n="action">Ação</th></tr>
         </thead>
         <tbody>
-          <tr><td><kbd>F3 F3</kbd></td><td><kbd>F3 F3</kbd></td><td data-i18n="k1">Class Browser / Method Finder</td></tr>
-          <tr><td><kbd>F2 b</kbd></td><td><kbd>F2 b</kbd></td><td data-i18n="k2">Compilar método ou bloco</td></tr>
-          <tr><td><kbd>F2 r</kbd></td><td><kbd>F2 r</kbd></td><td data-i18n="k3">Transmitir região</td></tr>
-          <tr><td><kbd>F2 l</kbd></td><td><kbd>F2 l</kbd></td><td data-i18n="k4">Carregar arquivo</td></tr>
-          <tr><td><kbd>F2 j</kbd></td><td><kbd>F2 j</kbd></td><td data-i18n="k5">Pular para o fonte</td></tr>
-          <tr><td><kbd>F2 g</kbd></td><td><kbd>F2 g</kbd></td><td data-i18n="k6">Focar o terminal Magik</td></tr>
-          <tr><td><kbd>F2 d</kbd></td><td><kbd>F2 d</kbd></td><td data-i18n="k7">Traceback</td></tr>
-          <tr><td><kbd>F2 t</kbd></td><td><kbd>F2 t</kbd></td><td data-i18n="k8">Trace / untrace</td></tr>
+          <tr><td><kbd>Ctrl+Alt+M</kbd></td><td><kbd>F3 F3</kbd></td><td data-i18n="k1">Class Browser / Method Finder</td></tr>
+          <tr><td><kbd>Ctrl+Alt+Enter</kbd></td><td><kbd>F2 b</kbd></td><td data-i18n="k2">Compilar método ou bloco</td></tr>
+          <tr><td><kbd>Ctrl+Alt+R</kbd></td><td><kbd>F2 r</kbd></td><td data-i18n="k3">Transmitir região</td></tr>
+          <tr><td><kbd>Ctrl+Alt+L</kbd></td><td><kbd>F2 l</kbd></td><td data-i18n="k4">Carregar arquivo</td></tr>
+          <tr><td><kbd>F12</kbd> / <kbd>Ctrl+Alt+J</kbd></td><td><kbd>F2 j</kbd></td><td data-i18n="k5">Pular para o fonte</td></tr>
+          <tr><td><kbd>Ctrl+Alt+G</kbd></td><td><kbd>F2 g</kbd></td><td data-i18n="k6">Focar o terminal Magik</td></tr>
+          <tr><td><kbd>Ctrl+Alt+D</kbd></td><td><kbd>F2 d</kbd></td><td data-i18n="k7">Traceback</td></tr>
+          <tr><td><kbd>Ctrl+Alt+T</kbd></td><td><kbd>F2 t</kbd></td><td data-i18n="k8">Trace / untrace</td></tr>
         </tbody>
       </table>
+      <p data-i18n="emacsNote">Os acordes Emacs ficam desligados até ativar magik.emacsKeybindings.enabled.</p>
     </section>
 
     <section id="sessions">
@@ -191,7 +192,7 @@
     const copy = {
       "pt-BR": {
         heroTitle: "O fluxo Magik do analista, agora no VS Code",
-        heroText: "Abra a imagem, compile o método com F2 b, busque no Class Browser com F3 F3 e pule para o fonte com F2 j.",
+        heroText: "Abra a imagem, compile o método com Ctrl+Alt+Enter, busque no Class Browser com Ctrl+Alt+M e pule para o fonte com F12.",
         dailyTitle: "Dia a Dia do Analista",
         d1t: "1. Abrir a sessão",
         d1: "Configure um perfil open/closed ou um launcher .bat com envScript e inicie pela Activity Bar Magik.",
@@ -208,7 +209,10 @@
         d4c: "foca o terminal.",
         d5t: "5. Navegar e formatar",
         d5: "Use CodeLens, hierarquia de tipos, referências e o formatador Magik entre módulos.",
-        keysTitle: "Atalhos Emacs → VS Code",
+        keysTitle: "Atalhos padrão do VS Code",
+        defaultKey: "Atalho padrão",
+        emacsKey: "Emacs opcional",
+        emacsNote: "Os acordes Emacs ficam desligados até ativar magik.emacsKeybindings.enabled.",
         action: "Ação",
         k1: "Class Browser / Method Finder",
         k2: "Compilar método ou bloco",
@@ -233,7 +237,7 @@
       },
       en: {
         heroTitle: "The analyst Magik workflow, now in VS Code",
-        heroText: "Open the image, compile a method with F2 b, search the Class Browser with F3 F3, and jump to source with F2 j.",
+        heroText: "Open the image, compile a method with Ctrl+Alt+Enter, search the Class Browser with Ctrl+Alt+M, and jump to source with F12.",
         dailyTitle: "Analyst Everyday Essentials",
         d1t: "1. Open a session",
         d1: "Configure an open/closed profile or a .bat launcher with envScript, then start it from the Magik Activity Bar.",
@@ -250,7 +254,10 @@
         d4c: "focuses the terminal.",
         d5t: "5. Navigate and format",
         d5: "Use CodeLens, type hierarchy, references, and the Magik formatter across modules.",
-        keysTitle: "Emacs → VS Code shortcuts",
+        keysTitle: "Default VS Code shortcuts",
+        defaultKey: "Default shortcut",
+        emacsKey: "Optional Emacs",
+        emacsNote: "Emacs chords stay off until magik.emacsKeybindings.enabled is true.",
         action: "Action",
         k1: "Class Browser / Method Finder",
         k2: "Compile method or block",

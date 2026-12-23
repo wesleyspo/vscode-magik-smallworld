@@ -18,12 +18,12 @@ npm test
 npm run package
 ```
 
-This writes `vscode-magik-smallworld-1.0.0.vsix`.
+This writes `vscode-magik-smallworld-1.2.0.vsix`.
 
 Install locally:
 
 ```bash
-code --install-extension vscode-magik-smallworld-1.0.0.vsix
+code --install-extension vscode-magik-smallworld-1.2.0.vsix
 ```
 
 ## Publish to the VS Code Marketplace
@@ -36,7 +36,7 @@ npx vsce publish
 Or publish an already built package:
 
 ```bash
-npx vsce publish --packagePath vscode-magik-smallworld-1.0.0.vsix
+npx vsce publish --packagePath vscode-magik-smallworld-1.2.0.vsix
 ```
 
 `package.json` already sets `publisher`, `icon`, `repository`, `license`, categories, and `vscode:prepublish`.
@@ -44,7 +44,7 @@ npx vsce publish --packagePath vscode-magik-smallworld-1.0.0.vsix
 ## Publish to Open VSX
 
 ```bash
-npx ovsx publish vscode-magik-smallworld-1.0.0.vsix -p <open-vsx-token>
+npx ovsx publish vscode-magik-smallworld-1.2.0.vsix -p <open-vsx-token>
 ```
 
 Create a token at [open-vsx.org](https://open-vsx.org).
@@ -56,3 +56,7 @@ Create a token at [open-vsx.org](https://open-vsx.org).
 3. Tag the release and attach the VSIX.
 
 CI (`.github/workflows/ci.yml`) compiles, lints, tests, and packages the VSIX on every push and pull request.
+
+Tagged releases (`v*`) run `.github/workflows/release.yml`, attach the `.vsix` to the GitHub Release, and publish to the Marketplace when the `VSCE_PAT` secret is configured.
+
+The Marketplace icon is the PNG at `assets/icon.png`. SVG files are not used as the extension icon.

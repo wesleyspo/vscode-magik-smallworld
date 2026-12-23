@@ -79,9 +79,11 @@ Supported launchers: `.bat`, `.cmd`, `.ps1`, `.sh`.
 
 1. Open the Magik Activity Bar.
 2. Click **Start Session**.
-3. Press `F2 g` to focus the Magik terminal.
-4. Transmit code with `F2 b`.
-5. Open the Class Browser with `F3 F3`.
+3. Press `Ctrl+Alt+G` to focus the Magik terminal.
+4. Transmit code with `Ctrl+Alt+Enter`.
+5. Open the Class Browser with `Ctrl+Alt+M`.
+
+Emacs chords are optional: set `magik.emacsKeybindings.enabled` to `true` if you want `F2 b` and `F3 F3`.
 
 ## 5. Try the mock session
 

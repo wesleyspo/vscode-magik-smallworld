@@ -126,7 +126,7 @@ export class WorkspaceIndexer {
         return matchesName && (definition.owner ?? "").toLowerCase() === owner.toLowerCase();
       }
       if (owner && (definition.kind === "exemplar" || definition.kind === "mixin")) {
-        return definition.name.toLowerCase() === owner.toLowerCase();
+        return matchesName && definition.name.toLowerCase() === owner.toLowerCase();
       }
       return matchesName && matchesOwner;
     });

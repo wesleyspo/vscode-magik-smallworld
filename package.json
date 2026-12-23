@@ -2,7 +2,7 @@
   "name": "vscode-magik-smallworld",
   "displayName": "Magik Smallworld",
   "description": "Smallworld Magik language support: live GIS sessions, method compilation, Class Browser, Method Finder, debugging, and Emacs-grade workflow.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "wesleyspo",
   "license": "MIT",
   "author": {
@@ -35,7 +35,7 @@
     "class browser",
     "emacs"
   ],
-  "icon": "images/icon.png",
+  "icon": "assets/icon.png",
   "galleryBanner": {
     "color": "#0B3D4A",
     "theme": "dark"
@@ -426,6 +426,84 @@
         "when": "editorTextFocus && editorLangId == magik"
       },
       {
+        "command": "magik.openClassBrowser",
+        "key": "ctrl+alt+m",
+        "mac": "cmd+alt+m",
+        "when": "editorLangId == magik || focusedView == magik.classBrowser"
+      },
+      {
+        "command": "magik.transmitMethod",
+        "key": "ctrl+alt+enter",
+        "mac": "cmd+alt+enter",
+        "when": "editorTextFocus && editorLangId == magik"
+      },
+      {
+        "command": "magik.transmitMethod",
+        "key": "ctrl+shift+m",
+        "mac": "cmd+shift+m",
+        "when": "editorTextFocus && editorLangId == magik"
+      },
+      {
+        "command": "magik.transmitMethod",
+        "key": "ctrl+alt+b",
+        "mac": "cmd+alt+b",
+        "when": "editorTextFocus && editorLangId == magik"
+      },
+      {
+        "command": "magik.transmitRegion",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus && editorLangId == magik"
+      },
+      {
+        "command": "magik.loadFile",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l",
+        "when": "editorTextFocus && editorLangId == magik"
+      },
+      {
+        "command": "magik.focusSession",
+        "key": "ctrl+alt+g",
+        "mac": "cmd+alt+g",
+        "when": "editorLangId == magik || focusedView == magik.sessions"
+      },
+      {
+        "command": "magik.showTraceback",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d",
+        "when": "editorLangId == magik"
+      },
+      {
+        "command": "magik.toggleTrace",
+        "key": "ctrl+alt+t",
+        "mac": "cmd+alt+t",
+        "when": "editorTextFocus && editorLangId == magik"
+      },
+      {
+        "command": "magik.insertPragma",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p",
+        "when": "editorTextFocus && editorLangId == magik"
+      },
+      {
+        "command": "magik.apropos",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a",
+        "when": "editorLangId == magik"
+      },
+      {
+        "command": "magik.loadModule",
+        "key": "ctrl+alt+u",
+        "mac": "cmd+alt+u",
+        "when": "editorLangId == magik"
+      },
+      {
+        "command": "magik.jumpToDefinition",
+        "key": "ctrl+alt+j",
+        "mac": "cmd+alt+j",
+        "when": "editorLangId == magik || focusedView == magik.classBrowser"
+      },
+      {
         "command": "magik.transmitMethod",
         "key": "f2 b",
         "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
@@ -726,8 +804,8 @@
         },
         "magik.emacsKeybindings.enabled": {
           "type": "boolean",
-          "default": true,
-          "description": "Enable Emacs-style F2/F3 chord keybindings (F3 F3, F2 b, F2 j, F2 r, F2 l, F2 g)."
+          "default": false,
+          "description": "Enable optional Emacs-style F2/F3 chord keybindings. Modern VS Code shortcuts are the default."
         },
         "magik.format.indentSize": {
           "type": "number",
