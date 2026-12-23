@@ -1,3 +1,5 @@
 register.magik
 employee.magik
 manager.magik
+hr_service.magik
+messages.msg

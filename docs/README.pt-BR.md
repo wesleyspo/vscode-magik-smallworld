@@ -88,6 +88,8 @@ Quem preferir o Emacs pode ativar `F3 F3` e `F2 j` com `magik.emacsKeybindings.e
 6. O Quick Fix (`Ctrl+.`) insere `_pragma` ausente, acrescenta `$` ou fecha `_endmethod` / `_endif` / `_endloop` / `_endblock`.
 7. Enter autoindenta os blocos. Palavras como `method` viram `_method` quando o auto-underscore está ligado. Use **Indent File** para diffs só de indentação, ou **Format Document** para também normalizar operadores.
 8. Há snippets (`method`, `pragma`, `exemplar`, `header`, …), folding, rename local, compilação da linha atual e CodeLens em `gis_aliases`. O linter extra cobre pragma basic em método privado, `##` ausente, `_local` não usado e local que sombreia exemplar.
+9. Posicione o cursor em um método ou chamada e pressione **`Shift+Alt+H`** para a hierarquia de chamadas. Use **Magik: Show Call Graph** para o grafo multi-hop de chamadores e chamados, ou **Magik: Find Call Path Between Two Methods** para o menor caminho. **Magik: Query Live Session for Method Senders & Hierarchy** consulta a imagem ativa (e o `method_finder`, quando existir), inclusive métodos que só existem em imagem closed.
+10. Arquivos `.msg` aparecem no Outline (`Ctrl+Shift+O`). Hover ou `F12` em `message(:key)`, `_self.message(:key)` ou `message_handler.human_string(:key)` mostra o texto do catálogo e pula para a entrada `:key`.
 
 ---
 
@@ -122,6 +124,10 @@ Quem preferir o Emacs pode ativar `F3 F3` e `F2 j` com `magik.emacsKeybindings.e
 | `magik.scaffoldMethod` | Gera `_method` + `_pragma` + `##` |
 | `magik.reindexWorkspace` | Reindexa o workspace |
 | `magik.nextMethod` / `magik.previousMethod` | Navega entre métodos |
+| `magik.showCallHierarchy` | Abre a hierarquia de chamadas (`Shift+Alt+H`) |
+| `magik.showCallGraph` | Mostra o grafo de chamadas (entrada e saída) |
+| `magik.findCallPath` | Encontra o menor caminho de chamadas entre dois métodos |
+| `magik.queryLiveRuntimeCalls` | Consulta senders e herança na sessão ao vivo |
 
 ### Atalhos padrão do VS Code
 
@@ -138,6 +144,7 @@ Quem preferir o Emacs pode ativar `F3 F3` e `F2 j` com `magik.emacsKeybindings.e
 | `Ctrl+Alt+P` | Inserir ou atualizar `_pragma` |
 | `Ctrl+Alt+A` | Apropos |
 | `Ctrl+Alt+U` | Carregar / recarregar módulo |
+| `Shift+Alt+H` | Hierarquia de chamadas |
 
 ### Atalhos Emacs opcionais
 
@@ -167,6 +174,8 @@ Defina `"magik.emacsKeybindings.enabled": true` para restaurar `F3 F3`, `F2 b`, 
 | `magik.methodFinder.*` | Busca local, live ou combinada |
 | `magik.session.promptPattern` | Regex do prompt |
 | `magik.index.exclude` | Exclusões do indexador |
+| `magik.callGraph.depth` | Profundidade padrão do grafo de chamadas (1–6, padrão 3) |
+| `magik.codegraphy.enabled` / `cliPath` / `graphFile` | Ponte opcional com CodeGraphy (`auto` por padrão). A extensão funciona sem CodeGraphy. |
 
 ### Schema do perfil de sessão
 

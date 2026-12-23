@@ -2,6 +2,16 @@
 
 All notable changes to the Magik Smallworld extension are documented in this file.
 
+## [1.4.0] - 2026-12-23
+
+### Added
+
+- Native VS Code Call Hierarchy (`Shift+Alt+H`) for Magik methods, procs, slot accessors, and call sites, including `_self`, `_super`, `perform(:name)`, and inherited names.
+- Multi-hop Call Graph explorer and shortest call path between two methods, with an interactive Webview, depth control, filter, and click-to-open.
+- Live runtime introspection for method definitions, inheritance, and senders, with mock Magik responses for environments without Smallworld.
+- Optional CodeGraphy bridge (`auto` / `on` / `off`) that merges exported JSON graphs and falls back to the native workspace indexer.
+- `.msg` indexing, Outline navigation, duplicate-key diagnostics, and hover / Go to Definition from `message(:key)` and `message_handler.human_string(:key)`.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

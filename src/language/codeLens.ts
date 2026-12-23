@@ -1,6 +1,6 @@
 import { parseMagik } from "./parser";
 
-export type MagikLensAction = "compile" | "references" | "hierarchy" | "trace";
+export type MagikLensAction = "compile" | "references" | "hierarchy" | "trace" | "callHierarchy" | "callGraph";
 
 export interface MagikCodeLens {
   line: number;
@@ -15,6 +15,8 @@ const ACTION_TITLES: Record<MagikLensAction, string> = {
   references: "References",
   hierarchy: "Hierarchy",
   trace: "Trace",
+  callHierarchy: "Call Hierarchy",
+  callGraph: "Call Graph",
 };
 
 /**
@@ -28,7 +30,7 @@ export function collectMagikCodeLenses(source: string): MagikCodeLens[] {
   for (const definition of parsed.definitions) {
     if (definition.kind === "method") {
       const symbol = definition.owner ? `${definition.owner}.${definition.name}` : definition.name;
-      for (const action of ["compile", "references", "hierarchy", "trace"] as MagikLensAction[]) {
+      for (const action of ["compile", "references", "hierarchy", "trace", "callHierarchy", "callGraph"] as MagikLensAction[]) {
         lenses.push({
           line: definition.range.startLine,
           title: ACTION_TITLES[action],

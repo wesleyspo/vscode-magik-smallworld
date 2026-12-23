@@ -1,6 +1,9 @@
 import * as vscode from "vscode";
 import { readConfig } from "../config";
 import { collectMagikCodeLenses } from "../language/codeLens";
+import { MagikCallHierarchyProvider } from "../language/callHierarchyProvider";
+import type { CodeGraphyGraph } from "../indexer/codegraphyBridge";
+import { messageKeyAt } from "../language/callExtractor";
 import { diagnoseMagik } from "../language/diagnostics";
 import { collectFoldingRanges } from "../language/folding";
 import { formatMagik, formatMagikRange, indentMagik } from "../language/formatter";
@@ -42,7 +45,12 @@ export function formatDocument(document: vscode.TextDocument, startLine?: number
   return formatMagik(document.getText(), formatOptions(config, config.formatOperators));
 }
 
-export function registerLanguageProviders(context: vscode.ExtensionContext, indexer: WorkspaceIndexer, diagnostics: vscode.DiagnosticCollection): void {
+export function registerLanguageProviders(
+  context: vscode.ExtensionContext,
+  indexer: WorkspaceIndexer,
+  diagnostics: vscode.DiagnosticCollection,
+  graphProvider: () => CodeGraphyGraph | undefined = () => undefined,
+): void {
   context.subscriptions.push(
     vscode.languages.registerDocumentFormattingEditProvider(MAGIK_SELECTOR, new MagikFormatter()),
     vscode.languages.registerDocumentRangeFormattingEditProvider(MAGIK_SELECTOR, new MagikFormatter()),
@@ -54,6 +62,7 @@ export function registerLanguageProviders(context: vscode.ExtensionContext, inde
     vscode.languages.registerDocumentSymbolProvider(MAGIK_SELECTOR, new MagikDocumentSymbolProvider()),
     vscode.languages.registerWorkspaceSymbolProvider(new MagikWorkspaceSymbolProvider(indexer)),
     vscode.languages.registerTypeHierarchyProvider(MAGIK_SELECTOR, new MagikTypeHierarchyProvider(indexer)),
+    vscode.languages.registerCallHierarchyProvider(MAGIK_SELECTOR, new MagikCallHierarchyProvider(indexer, graphProvider)),
     vscode.languages.registerCodeLensProvider(MAGIK_SELECTOR, new MagikCodeLensProvider()),
     vscode.languages.registerCodeActionsProvider(MAGIK_SELECTOR, new MagikCodeActionProvider(), {
       providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
@@ -139,6 +148,19 @@ class MagikDefinitionProvider implements vscode.DefinitionProvider {
   constructor(private readonly indexer: WorkspaceIndexer) {}
 
   provideDefinition(document: vscode.TextDocument, position: vscode.Position): vscode.Definition | undefined {
+    const message = messageKeyAt(document.getText(), position.line + 1, position.character + 1);
+    if (message) {
+      const hits = this.indexer.findMessage(message.key);
+      if (hits.length > 0) {
+        return hits.map(
+          (entry) =>
+            new vscode.Location(
+              vscode.Uri.file(entry.filePath),
+              new vscode.Range(entry.startLine - 1, Math.max(0, entry.startColumn - 1), entry.startLine - 1, entry.startColumn - 1 + entry.key.length),
+            ),
+        );
+      }
+    }
     const word = wordAt(document, position);
     if (!word) {
       return undefined;
@@ -173,6 +195,18 @@ class MagikHoverProvider implements vscode.HoverProvider {
   constructor(private readonly indexer: WorkspaceIndexer) {}
 
   provideHover(document: vscode.TextDocument, position: vscode.Position): vscode.Hover | undefined {
+    const message = messageKeyAt(document.getText(), position.line + 1, position.character + 1);
+    if (message) {
+      const entries = this.indexer.findMessage(message.key);
+      if (entries.length > 0) {
+        const md = new vscode.MarkdownString();
+        md.appendMarkdown(`**Message** \`:${message.key}\`\n\n`);
+        for (const entry of entries) {
+          md.appendMarkdown(`${entry.language ? `_${entry.language}_ · ` : ""}${entry.text || "_(empty)_"}\n\n`);
+        }
+        return new vscode.Hover(md);
+      }
+    }
     const word = wordAt(document, position);
     if (!word) {
       return undefined;
@@ -339,7 +373,11 @@ class MagikCodeLensProvider implements vscode.CodeLensProvider {
             ? "editor.action.referenceSearch.trigger"
             : lens.action === "hierarchy"
               ? "editor.showTypeHierarchy"
-              : "magik.traceMethod";
+              : lens.action === "callHierarchy"
+                ? "editor.showCallHierarchy"
+                : lens.action === "callGraph"
+                  ? "magik.showCallGraph"
+                  : "magik.traceMethod";
       return new vscode.CodeLens(range, {
         title: lens.title,
         command,
