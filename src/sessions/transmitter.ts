@@ -33,6 +33,16 @@ export class MagikTransmitter {
     this.sessions.focus();
   }
 
+  transmitLine(): void {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return;
+    }
+    const text = editor.document.lineAt(editor.selection.active.line).text;
+    this.sessions.transmit(text.trim().endsWith("$") ? `${text}\n` : `${text}$\n`);
+    this.sessions.focus();
+  }
+
   transmitBuffer(): void {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {

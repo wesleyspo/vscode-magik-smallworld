@@ -10,6 +10,10 @@ export interface MagikConfig {
   indentSize: number;
   insertSpaces: boolean;
   dollarOnOwnLine: boolean;
+  trimTrailingWhitespace: boolean;
+  insertFinalNewline: boolean;
+  formatOperators: boolean;
+  autoUnderscoreKeywords: boolean;
   missingDollar: boolean;
   missingPragma: boolean;
   methodFinderMode: "auto" | "workspace" | "live";
@@ -29,9 +33,13 @@ export function readConfig(): MagikConfig {
     sessionProfiles: config.get<SessionProfile[]>("sessionProfiles", []),
     defaultSessionProfile: config.get<string>("defaultSessionProfile", ""),
     emacsKeybindingsEnabled: config.get<boolean>("emacsKeybindings.enabled", false),
-    indentSize: config.get<number>("format.indentSize", 4),
-    insertSpaces: config.get<boolean>("format.insertSpaces", true),
+    indentSize: config.get<number>("formatting.indentWidth", config.get<number>("format.indentSize", 4)),
+    insertSpaces: config.get<string>("formatting.indentChar", config.get<boolean>("format.insertSpaces", true) ? "space" : "tab") !== "tab",
     dollarOnOwnLine: config.get<boolean>("format.dollarOnOwnLine", false),
+    trimTrailingWhitespace: config.get<boolean>("formatting.trimTrailingWhitespace", true),
+    insertFinalNewline: config.get<boolean>("formatting.insertFinalNewline", true),
+    formatOperators: config.get<boolean>("formatting.formatOperators", true),
+    autoUnderscoreKeywords: config.get<boolean>("formatting.autoUnderscoreKeywords", true),
     missingDollar: config.get<boolean>("diagnostics.missingDollar", true),
     missingPragma: config.get<boolean>("diagnostics.missingPragma", true),
     methodFinderMode: config.get<"auto" | "workspace" | "live">("methodFinder.mode", "auto"),

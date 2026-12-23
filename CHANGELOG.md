@@ -2,6 +2,13 @@
 
 All notable changes to the Magik Smallworld extension are documented in this file.
 
+## [1.3.0] - 2026-12-23
+
+### Added
+
+- On-type indentation, optional auto-`_` keyword prefixing, and separate indent vs format commands.
+- Full Magik snippet set, `gis_aliases` CodeLens, compile current line, folding, local rename, extra linter checks, and `.msg` highlighting.
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

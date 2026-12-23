@@ -2,7 +2,7 @@
   "name": "vscode-magik-smallworld",
   "displayName": "Magik Smallworld",
   "description": "Smallworld Magik language support: live GIS sessions, method compilation, Class Browser, Method Finder, debugging, and Emacs-grade workflow.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "publisher": "wesleyspo",
   "license": "MIT",
   "author": {
@@ -105,6 +105,16 @@
           "gis_aliases"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "magik-msg",
+        "aliases": [
+          "Magik Message"
+        ],
+        "extensions": [
+          ".msg"
+        ],
+        "configuration": "./language-configuration.json"
       }
     ],
     "grammars": [
@@ -132,6 +142,11 @@
         "language": "magik-aliases",
         "scopeName": "source.magik.aliases",
         "path": "./syntaxes/magik-def.tmLanguage.json"
+      },
+      {
+        "language": "magik-msg",
+        "scopeName": "source.magik.msg",
+        "path": "./syntaxes/magik-msg.tmLanguage.json"
       }
     ],
     "snippets": [
@@ -343,6 +358,31 @@
       {
         "command": "magik.reloadModifiedModules",
         "title": "Magik: Reload Modified Modules",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.transmitLine",
+        "title": "Magik: Compile Current Line",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.indentMethod",
+        "title": "Magik: Indent Current Method/Region",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.indentFile",
+        "title": "Magik: Indent Entire File",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.formatMethod",
+        "title": "Magik: Format Current Method/Region",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.startAliasSession",
+        "title": "Magik: Start Session from gis_aliases Stanza",
         "category": "Magik"
       }
     ],
@@ -877,6 +917,40 @@
             "**/.git/**"
           ],
           "description": "Glob patterns excluded from Magik workspace indexing."
+        },
+        "magik.formatting.indentChar": {
+          "type": "string",
+          "enum": [
+            "tab",
+            "space"
+          ],
+          "default": "space",
+          "description": "Indent character used by Magik indent and format commands."
+        },
+        "magik.formatting.indentWidth": {
+          "type": "number",
+          "default": 4,
+          "description": "Indent width used by Magik indent and format commands."
+        },
+        "magik.formatting.trimTrailingWhitespace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Trim trailing whitespace when formatting Magik."
+        },
+        "magik.formatting.insertFinalNewline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Insert a final newline when formatting Magik."
+        },
+        "magik.formatting.formatOperators": {
+          "type": "boolean",
+          "default": true,
+          "description": "Normalize operator and call spacing when formatting Magik."
+        },
+        "magik.formatting.autoUnderscoreKeywords": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefix bare Magik keywords with _ when typing space or newline."
         }
       }
     },

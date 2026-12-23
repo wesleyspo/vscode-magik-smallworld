@@ -1,16 +1,23 @@
 import { INDENT_DECREASE, INDENT_INCREASE } from "./keywords";
 import { tokenize } from "./lexer";
+import { formatOperators } from "./operators";
 
 export interface FormatOptions {
   indentSize: number;
   insertSpaces: boolean;
   dollarOnOwnLine: boolean;
+  formatOperators?: boolean;
+  trimTrailingWhitespace?: boolean;
+  insertFinalNewline?: boolean;
 }
 
 export const DEFAULT_FORMAT_OPTIONS: FormatOptions = {
   indentSize: 4,
   insertSpaces: true,
   dollarOnOwnLine: false,
+  formatOperators: false,
+  trimTrailingWhitespace: true,
+  insertFinalNewline: true,
 };
 
 function indentUnit(options: FormatOptions): string {
@@ -29,6 +36,15 @@ function stripTrailingComment(line: string): string {
     return line;
   }
   return line.slice(0, comment.start);
+}
+
+function finish(lines: string[], newline: string, options: FormatOptions): string {
+  const trimmed = options.trimTrailingWhitespace === false ? lines : lines.map((line) => line.replace(/[ \t]+$/g, ""));
+  let text = trimmed.join(newline);
+  if (options.insertFinalNewline !== false && !text.endsWith(newline)) {
+    text += newline;
+  }
+  return text;
 }
 
 /**
@@ -55,12 +71,13 @@ export function formatMagik(source: string, options: FormatOptions = DEFAULT_FOR
       indent = Math.max(0, indent - 1);
     }
 
+    const body = options.formatOperators ? formatOperators(trimmed) : trimmed;
     if (options.dollarOnOwnLine && /\$\s*$/.test(stripTrailingComment(trimmed)) && first !== "$") {
-      const withoutDollar = trimmed.replace(/\s*\$\s*$/, "");
+      const withoutDollar = body.replace(/\s*\$\s*$/, "");
       formatted.push(`${unit.repeat(indent)}${withoutDollar}`);
       formatted.push(`${unit.repeat(indent)}$`);
     } else {
-      formatted.push(`${unit.repeat(indent)}${trimmed}`);
+      formatted.push(`${unit.repeat(indent)}${body}`);
     }
 
     if (first && INDENT_INCREASE.has(first)) {
@@ -68,7 +85,11 @@ export function formatMagik(source: string, options: FormatOptions = DEFAULT_FOR
     }
   }
 
-  return formatted.join(newline);
+  return finish(formatted, newline, options);
+}
+
+export function indentMagik(source: string, options: FormatOptions = DEFAULT_FORMAT_OPTIONS): string {
+  return formatMagik(source, { ...options, formatOperators: false });
 }
 
 export function formatMagikRange(source: string, startLine: number, endLine: number, options: FormatOptions = DEFAULT_FORMAT_OPTIONS): string {
@@ -76,6 +97,6 @@ export function formatMagikRange(source: string, startLine: number, endLine: num
   const before = lines.slice(0, startLine - 1);
   const target = lines.slice(startLine - 1, endLine);
   const after = lines.slice(endLine);
-  const formattedTarget = formatMagik(target.join("\n"), options).split("\n");
+  const formattedTarget = formatMagik(target.join("\n"), { ...options, insertFinalNewline: false }).replace(/\n$/, "").split("\n");
   return [...before, ...formattedTarget, ...after].join(source.includes("\r\n") ? "\r\n" : "\n");
 }

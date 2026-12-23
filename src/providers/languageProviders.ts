@@ -2,7 +2,11 @@ import * as vscode from "vscode";
 import { readConfig } from "../config";
 import { collectMagikCodeLenses } from "../language/codeLens";
 import { diagnoseMagik } from "../language/diagnostics";
-import { formatMagik, formatMagikRange } from "../language/formatter";
+import { collectFoldingRanges } from "../language/folding";
+import { formatMagik, formatMagikRange, indentMagik } from "../language/formatter";
+import { findLocalRenameTarget } from "../language/localRename";
+import { onTypeEdits } from "../language/onTypeFormat";
+import { parseGisAliases } from "../indexer/gisAliases";
 import { collectMagikQuickFixes } from "../language/quickFixes";
 import { collectCompletions, resolveHover, resolveSignature } from "../language/intelligence";
 import { parseMagik } from "../language/parser";
@@ -10,6 +14,33 @@ import type { IndexedDefinition } from "../indexer/types";
 import type { WorkspaceIndexer } from "../indexer/workspaceIndexer";
 
 const MAGIK_SELECTOR: vscode.DocumentSelector = { language: "magik", scheme: "file" };
+
+export function formatOptions(config: ReturnType<typeof readConfig>, formatOperators: boolean) {
+  return {
+    indentSize: config.indentSize,
+    insertSpaces: config.insertSpaces,
+    dollarOnOwnLine: config.dollarOnOwnLine,
+    formatOperators,
+    trimTrailingWhitespace: config.trimTrailingWhitespace,
+    insertFinalNewline: config.insertFinalNewline,
+  };
+}
+
+export function indentDocument(document: vscode.TextDocument, startLine?: number, endLine?: number): string {
+  const config = readConfig();
+  if (startLine && endLine) {
+    return formatMagikRange(document.getText(), startLine, endLine, formatOptions(config, false));
+  }
+  return indentMagik(document.getText(), formatOptions(config, false));
+}
+
+export function formatDocument(document: vscode.TextDocument, startLine?: number, endLine?: number): string {
+  const config = readConfig();
+  if (startLine && endLine) {
+    return formatMagikRange(document.getText(), startLine, endLine, formatOptions(config, config.formatOperators));
+  }
+  return formatMagik(document.getText(), formatOptions(config, config.formatOperators));
+}
 
 export function registerLanguageProviders(context: vscode.ExtensionContext, indexer: WorkspaceIndexer, diagnostics: vscode.DiagnosticCollection): void {
   context.subscriptions.push(
@@ -27,6 +58,10 @@ export function registerLanguageProviders(context: vscode.ExtensionContext, inde
     vscode.languages.registerCodeActionsProvider(MAGIK_SELECTOR, new MagikCodeActionProvider(), {
       providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
     }),
+    vscode.languages.registerOnTypeFormattingEditProvider(MAGIK_SELECTOR, new MagikOnTypeFormatter(), "\n", " ", ")"),
+    vscode.languages.registerFoldingRangeProvider(MAGIK_SELECTOR, new MagikFoldingProvider()),
+    vscode.languages.registerRenameProvider(MAGIK_SELECTOR, new MagikRenameProvider()),
+    vscode.languages.registerCodeLensProvider({ language: "magik-aliases", scheme: "file" }, new GisAliasesCodeLensProvider()),
   );
 
   const refresh = (document: vscode.TextDocument): void => {
@@ -34,13 +69,21 @@ export function registerLanguageProviders(context: vscode.ExtensionContext, inde
       return;
     }
     const config = readConfig();
-    const items = diagnoseMagik(document.getText(), { missingDollar: config.missingDollar, missingPragma: config.missingPragma }).map(
+    const knownExemplars = indexer
+      .getSnapshot()
+      .definitions.filter((definition) => definition.kind === "exemplar" || definition.kind === "mixin")
+      .map((definition) => definition.name);
+    const items = diagnoseMagik(document.getText(), { missingDollar: config.missingDollar, missingPragma: config.missingPragma, knownExemplars }).map(
       (item) =>
         Object.assign(
           new vscode.Diagnostic(
             new vscode.Range(item.startLine - 1, item.startColumn - 1, item.endLine - 1, item.endColumn - 1),
             item.message,
-            item.severity === "error" ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning,
+            item.severity === "error"
+              ? vscode.DiagnosticSeverity.Error
+              : item.severity === "information"
+                ? vscode.DiagnosticSeverity.Information
+                : vscode.DiagnosticSeverity.Warning,
           ),
           { code: item.code, source: "magik" },
         ),
@@ -60,22 +103,14 @@ export function registerLanguageProviders(context: vscode.ExtensionContext, inde
 class MagikFormatter implements vscode.DocumentFormattingEditProvider, vscode.DocumentRangeFormattingEditProvider {
   provideDocumentFormattingEdits(document: vscode.TextDocument): vscode.TextEdit[] {
     const config = readConfig();
-    const formatted = formatMagik(document.getText(), {
-      indentSize: config.indentSize,
-      insertSpaces: config.insertSpaces,
-      dollarOnOwnLine: config.dollarOnOwnLine,
-    });
+    const formatted = formatMagik(document.getText(), formatOptions(config, true));
     const full = new vscode.Range(document.positionAt(0), document.positionAt(document.getText().length));
     return [vscode.TextEdit.replace(full, formatted)];
   }
 
   provideDocumentRangeFormattingEdits(document: vscode.TextDocument, range: vscode.Range): vscode.TextEdit[] {
     const config = readConfig();
-    const formatted = formatMagikRange(document.getText(), range.start.line + 1, range.end.line + 1, {
-      indentSize: config.indentSize,
-      insertSpaces: config.insertSpaces,
-      dollarOnOwnLine: config.dollarOnOwnLine,
-    });
+    const formatted = formatMagikRange(document.getText(), range.start.line + 1, range.end.line + 1, formatOptions(config, true));
     const full = new vscode.Range(document.positionAt(0), document.positionAt(document.getText().length));
     return [vscode.TextEdit.replace(full, formatted)];
   }
@@ -330,6 +365,73 @@ class MagikCodeActionProvider implements vscode.CodeActionProvider {
       action.edit = edit;
       action.diagnostics = [...context.diagnostics];
       return action;
+    });
+  }
+}
+
+class MagikOnTypeFormatter implements vscode.OnTypeFormattingEditProvider {
+  provideOnTypeFormattingEdits(document: vscode.TextDocument, position: vscode.Position, ch: string): vscode.TextEdit[] {
+    const config = readConfig();
+    return onTypeEdits(document.getText(), position.line + 1, position.character + 1, ch, {
+      indentSize: config.indentSize,
+      insertSpaces: config.insertSpaces,
+      autoUnderscoreKeywords: config.autoUnderscoreKeywords,
+    }).map((edit) =>
+      vscode.TextEdit.replace(
+        new vscode.Range(edit.startLine - 1, edit.startColumn - 1, edit.endLine - 1, edit.endColumn - 1),
+        edit.newText,
+      ),
+    );
+  }
+}
+
+class MagikFoldingProvider implements vscode.FoldingRangeProvider {
+  provideFoldingRanges(document: vscode.TextDocument): vscode.FoldingRange[] {
+    return collectFoldingRanges(document.getText()).map(
+      (range) => new vscode.FoldingRange(range.startLine - 1, range.endLine - 1, range.kind === "comment" ? vscode.FoldingRangeKind.Comment : vscode.FoldingRangeKind.Region),
+    );
+  }
+}
+
+class MagikRenameProvider implements vscode.RenameProvider {
+  prepareRename(document: vscode.TextDocument, position: vscode.Position): vscode.Range | undefined {
+    const target = findLocalRenameTarget(document.getText(), position.line + 1, position.character + 1);
+    if (!target) {
+      return undefined;
+    }
+    const occurrence = target.occurrences.find((item) => item.line === position.line + 1);
+    if (!occurrence) {
+      return undefined;
+    }
+    return new vscode.Range(occurrence.line - 1, occurrence.startColumn - 1, occurrence.line - 1, occurrence.endColumn - 1);
+  }
+
+  provideRenameEdits(document: vscode.TextDocument, position: vscode.Position, newName: string): vscode.WorkspaceEdit | undefined {
+    const target = findLocalRenameTarget(document.getText(), position.line + 1, position.character + 1);
+    if (!target) {
+      return undefined;
+    }
+    const edit = new vscode.WorkspaceEdit();
+    for (const occurrence of target.occurrences) {
+      edit.replace(
+        document.uri,
+        new vscode.Range(occurrence.line - 1, occurrence.startColumn - 1, occurrence.line - 1, occurrence.endColumn - 1),
+        newName,
+      );
+    }
+    return edit;
+  }
+}
+
+class GisAliasesCodeLensProvider implements vscode.CodeLensProvider {
+  provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
+    return parseGisAliases(document.getText()).map((stanza) => {
+      const range = new vscode.Range(stanza.line - 1, 0, stanza.line - 1, 0);
+      return new vscode.CodeLens(range, {
+        title: "▶ Start Smallworld Session",
+        command: "magik.startAliasSession",
+        arguments: [stanza.name, document.uri.fsPath],
+      });
     });
   }
 }

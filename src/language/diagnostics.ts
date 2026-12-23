@@ -17,6 +17,7 @@ export interface MagikDiagnostic {
 export interface DiagnosticOptions {
   missingDollar: boolean;
   missingPragma: boolean;
+  knownExemplars?: string[];
 }
 
 const DEFAULT_OPTIONS: DiagnosticOptions = {
@@ -93,8 +94,8 @@ export function diagnoseMagik(source: string, options: DiagnosticOptions = DEFAU
     diagnostics.push(...missingDollarDiagnostics(source, tokens));
   }
 
+  const parsed = parseMagik(source);
   if (options.missingPragma) {
-    const parsed = parseMagik(source);
     for (const method of parsed.definitions.filter((definition) => definition.kind === "method")) {
       if (!method.pragma) {
         diagnostics.push({
@@ -105,6 +106,74 @@ export function diagnoseMagik(source: string, options: DiagnosticOptions = DEFAU
           endLine: method.range.startLine,
           endColumn: method.range.startColumn + 8,
           code: "missing-pragma",
+        });
+      }
+    }
+  }
+
+  diagnostics.push(...styleDiagnostics(source, parsed.definitions, options.knownExemplars ?? []));
+  return diagnostics;
+}
+
+function styleDiagnostics(source: string, definitions: ReturnType<typeof parseMagik>["definitions"], knownExemplars: string[]): MagikDiagnostic[] {
+  const diagnostics: MagikDiagnostic[] = [];
+  const lines = source.replace(/\r\n/g, "\n").split("\n");
+  const exemplars = new Set(knownExemplars.map((name) => name.toLowerCase()));
+
+  for (const method of definitions.filter((definition) => definition.kind === "method" || definition.kind === "proc")) {
+    if (method.kind === "method" && method.visibility === "private" && method.pragma?.classifyLevel === "basic") {
+      diagnostics.push({
+        message: `Private method ${method.owner ? `${method.owner}.` : ""}${method.name} should not use classify_level=basic.`,
+        severity: "warning",
+        startLine: method.pragma.line,
+        startColumn: 1,
+        endLine: method.pragma.line,
+        endColumn: 8,
+        code: "private-basic-pragma",
+      });
+    }
+    if (method.kind === "method" && method.pragma?.classifyLevel === "basic" && method.docs.length === 0) {
+      diagnostics.push({
+        message: `Basic method ${method.owner ? `${method.owner}.` : ""}${method.name} is missing a ## documentation comment.`,
+        severity: "information",
+        startLine: method.range.startLine,
+        startColumn: 1,
+        endLine: method.range.startLine,
+        endColumn: 8,
+        code: "missing-doc-comment",
+      });
+    }
+
+    const body = lines.slice(method.range.startLine - 1, method.range.endLine);
+    const locals: Array<{ name: string; line: number }> = [];
+    body.forEach((text, index) => {
+      const match = /\b_local\s+([A-Za-z_!][\w!?]*)/.exec(text);
+      if (match?.[1]) {
+        locals.push({ name: match[1], line: method.range.startLine + index });
+      }
+    });
+    for (const local of locals) {
+      const used = body.some((text, index) => method.range.startLine + index !== local.line && new RegExp(`\\b${local.name}\\b`).test(text));
+      if (!used) {
+        diagnostics.push({
+          message: `Local variable ${local.name} is unused.`,
+          severity: "warning",
+          startLine: local.line,
+          startColumn: 1,
+          endLine: local.line,
+          endColumn: 8,
+          code: "unused-local",
+        });
+      }
+      if (exemplars.has(local.name.toLowerCase())) {
+        diagnostics.push({
+          message: `Local variable ${local.name} shadows exemplar ${local.name}.`,
+          severity: "warning",
+          startLine: local.line,
+          startColumn: 1,
+          endLine: local.line,
+          endColumn: 8,
+          code: "shadowed-exemplar",
         });
       }
     }

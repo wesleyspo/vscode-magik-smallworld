@@ -86,6 +86,8 @@ Quem preferir o Emacs pode ativar `F3 F3` e `F2 j` com `magik.emacsKeybindings.e
 4. O CodeLens acima de `_method`, `def_slotted_exemplar` e `def_mixin` oferece **Compile**, **References**, **Hierarchy** e **Trace**.
 5. O autocomplete reconhece o receptor (`_self.`, `_super.`, `rope.`, locais de `rope.new()`), inclui métodos herdados e slots, e o Signature Help aparece ao digitar chamadas. O hover mostra assinatura, herança, pragma, módulo e comentários `##`.
 6. O Quick Fix (`Ctrl+.`) insere `_pragma` ausente, acrescenta `$` ou fecha `_endmethod` / `_endif` / `_endloop` / `_endblock`.
+7. Enter autoindenta os blocos. Palavras como `method` viram `_method` quando o auto-underscore está ligado. Use **Indent File** para diffs só de indentação, ou **Format Document** para também normalizar operadores.
+8. Há snippets (`method`, `pragma`, `exemplar`, `header`, …), folding, rename local, compilação da linha atual e CodeLens em `gis_aliases`. O linter extra cobre pragma basic em método privado, `##` ausente, `_local` não usado e local que sombreia exemplar.
 
 ---
 
@@ -143,10 +145,12 @@ Defina `"magik.emacsKeybindings.enabled": true` para restaurar `F3 F3`, `F2 b`, 
 
 ### CodeLens, Quick Fixes, diagnósticos e snippets
 
-- **CodeLens** aparece em `_method`, `def_slotted_exemplar` e `def_mixin`.
+- **CodeLens** aparece em `_method`, `def_slotted_exemplar`, `def_mixin` e estrofes de `gis_aliases`.
 - **Quick Fixes** tratam `missing-pragma`, `missing-dollar` e `unclosed-block`.
-- **Diagnósticos** apontam blocos abertos, `$` ausente e métodos sem `_pragma`.
-- **Snippets**: `method`, `pmethod`, `imethod`, `exemplar`, `mixin`, `if`, `loop`, `block`, `proc`, `try`, `protect`.
+- **Diagnósticos** apontam blocos abertos, `$` ausente, `_pragma` ausente, pragma basic em método privado, `##` ausente, `_local` não usado e local que sombreia exemplar.
+- **Snippets**: `abstract`, `block`, `catch`, `mixin`, `property`, `exemplar`/`object`, `operator`, `condition`, `raise`, `slot`, `constant`, `var`, `for`, `if`, `ifelse`, `iter`, `lock`, `loop`, `method`, `over`, `package`, `pragma`, `private`, `proc`, `protect`, `test`, `encoding`, `try`, `header`.
+- **Folding** cobre blocos Magik, definições de exemplar e comentários consecutivos.
+- **Rename** vale só para locais e parâmetros dentro do `_method` ou `_proc`.
 
 ### Configurações (`settings.json`)
 
@@ -157,7 +161,8 @@ Defina `"magik.emacsKeybindings.enabled": true` para restaurar `F3 F3`, `F2 b`, 
 | `magik.sessionProfiles` | Perfis de inicialização |
 | `magik.defaultSessionProfile` | Perfil padrão |
 | `magik.emacsKeybindings.enabled` | Acordes Emacs `F2` / `F3` opcionais (padrão `false`) |
-| `magik.format.*` | Indentação e `$` |
+| `magik.formatting.*` | Indentação, format, auto-`_` |
+| `magik.format.*` | Apelidos antigos do formatador |
 | `magik.diagnostics.*` | `$` e `_pragma` ausentes |
 | `magik.methodFinder.*` | Busca local, live ou combinada |
 | `magik.session.promptPattern` | Regex do prompt |

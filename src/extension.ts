@@ -5,7 +5,7 @@ import { insertOrUpdatePragma } from "./language/pragma";
 import { scaffoldExemplar, scaffoldMethod } from "./language/wizards";
 import { WorkspaceIndexer } from "./indexer/workspaceIndexer";
 import { MagikDebugAdapterFactory, MagikDebugConfigurationProvider } from "./debug/inlineDebugAdapter";
-import { registerLanguageProviders } from "./providers/languageProviders";
+import { formatDocument, indentDocument, registerLanguageProviders } from "./providers/languageProviders";
 import { MAGIK_COMMAND_PRESETS } from "./sessions/presets";
 import { SessionManager } from "./sessions/sessionManager";
 import { MagikTransmitter } from "./sessions/transmitter";
@@ -111,6 +111,51 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   register("magik.transmitMethodOrBlock", () => transmitter.transmitMethod());
   register("magik.transmitRegion", () => transmitter.transmitRegion());
   register("magik.transmitBuffer", () => transmitter.transmitBuffer());
+  register("magik.transmitLine", () => transmitter.transmitLine());
+  register("magik.startAliasSession", async (aliasName?: unknown, aliasFile?: unknown) => {
+    if (typeof aliasName !== "string" || typeof aliasFile !== "string") {
+      return;
+    }
+    const folder = aliasFile.replace(/\\/g, "/").split("/").slice(0, -1).join("/");
+    const environmentBat = `${folder}/environment.bat`;
+    await sessions.start({
+      name: aliasName,
+      kind: "alias",
+      aliasName,
+      aliasFile,
+      envScript: environmentBat,
+      executable: "runalias",
+      cli: true,
+    });
+  });
+  register("magik.indentFile", async () => {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return;
+    }
+    const formatted = indentDocument(editor.document);
+    await editor.edit((builder) => builder.replace(new vscode.Range(editor.document.positionAt(0), editor.document.positionAt(editor.document.getText().length)), formatted));
+  });
+  register("magik.indentMethod", async () => {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return;
+    }
+    const start = editor.selection.isEmpty ? 1 : editor.selection.start.line + 1;
+    const end = editor.selection.isEmpty ? editor.document.lineCount : editor.selection.end.line + 1;
+    const formatted = indentDocument(editor.document, start, end);
+    await editor.edit((builder) => builder.replace(new vscode.Range(editor.document.positionAt(0), editor.document.positionAt(editor.document.getText().length)), formatted));
+  });
+  register("magik.formatMethod", async () => {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return;
+    }
+    const start = editor.selection.isEmpty ? 1 : editor.selection.start.line + 1;
+    const end = editor.selection.isEmpty ? editor.document.lineCount : editor.selection.end.line + 1;
+    const formatted = formatDocument(editor.document, start, end);
+    await editor.edit((builder) => builder.replace(new vscode.Range(editor.document.positionAt(0), editor.document.positionAt(editor.document.getText().length)), formatted));
+  });
   register("magik.loadFile", () => transmitter.loadFile());
   register("magik.loadModule", () => transmitter.loadModule());
   register("magik.interruptSession", () => sessions.interrupt());

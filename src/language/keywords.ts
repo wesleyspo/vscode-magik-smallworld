@@ -160,6 +160,7 @@ export const INDENT_DECREASE = new Set([
   "_protection",
   "_endlock",
   "_handling",
+  "_finally",
 ]);
 
 export const TRANSMIT_OPENERS = new Set(["_method", "_proc", "_block"]);

@@ -43,7 +43,7 @@ Start with [docs/README.pt-BR.md](docs/README.pt-BR.md) or [docs/README.en.md](d
 | Sessions | Open/closed images, `gis_aliases`, `runalias` / `gis` / `sw_magik_*`, custom `.bat` launchers, `envScript` chaining |
 | Transmit | Method/block, buffer, region, `load_file`, module reload, apropos, trace, traceback |
 | Class Browser | `Ctrl+Alt+M` Method Finder, workspace index, optional live `method_finder`, `F12` / `Ctrl+Alt+J` jump |
-| Editor | CodeLens, quick fixes, formatter, diagnostics, hover, Signature Help, receiver-aware completion, type hierarchy |
+| Editor | On-type indent, auto-`_`, indent vs format, snippets, folding, local rename, CodeLens, quick fixes, hover, Signature Help |
 | Debug | `type: "magik"` launch/attach, breakpoints, Debug Console, `!traceback!` stacks |
 
 ## Workflow
@@ -75,13 +75,21 @@ flowchart LR
 
 Emacs chords (`F3 F3`, `F2 b`, `F2 j`, …) stay available after setting `"magik.emacsKeybindings.enabled": true`. See [docs/EMACS_MIGRATION.md](docs/EMACS_MIGRATION.md).
 
+## Editor, snippets, and linter
+
+- Enter auto-indents Magik blocks; typing `method` + space can become `_method` when `magik.formatting.autoUnderscoreKeywords` is true.
+- `Magik: Indent Entire File` only changes indentation. `Format Document` can also normalize `<<` and call spacing.
+- Snippets cover `method`, `exemplar`, `pragma` (with classify_level/usage choices), `encoding`, and a dated file header.
+- `gis_aliases` stanzas show **Start Smallworld Session**. Folding, local rename, compile current line, and extra linter checks are included.
+- `.msg` files get basic syntax highlighting.
+
 ## Quick start
 
 ```bash
 npm ci
 npm run compile
 npm run package
-code --install-extension vscode-magik-smallworld-1.2.0.vsix
+code --install-extension vscode-magik-smallworld-1.3.0.vsix
 ```
 
 ```json
