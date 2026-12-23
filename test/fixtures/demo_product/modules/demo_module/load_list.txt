@@ -1,0 +1,3 @@
+register.magik
+employee.magik
+manager.magik

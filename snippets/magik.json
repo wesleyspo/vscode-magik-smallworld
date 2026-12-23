@@ -1,0 +1,77 @@
+{
+  "Method": {
+    "prefix": "method",
+    "body": [
+      "_pragma(classify_level=${1:basic}, topic={${2:topic}})",
+      "_method ${3:exemplar}.${4:name}(${5:args})",
+      "\t$0",
+      "_endmethod",
+      "$"
+    ],
+    "description": "Magik method with pragma"
+  },
+  "Private Method": {
+    "prefix": "pmethod",
+    "body": [
+      "_pragma(classify_level=${1:restricted}, topic={${2:topic}})",
+      "_private _method ${3:exemplar}.${4:name}(${5:args})",
+      "\t$0",
+      "_endmethod",
+      "$"
+    ]
+  },
+  "Iterator Method": {
+    "prefix": "imethod",
+    "body": [
+      "_pragma(classify_level=${1:basic}, topic={${2:topic}})",
+      "_iter _method ${3:exemplar}.${4:elements}()",
+      "\t_loopbody(${5:value})",
+      "_endmethod",
+      "$"
+    ]
+  },
+  "Slotted Exemplar": {
+    "prefix": "exemplar",
+    "body": [
+      "_pragma(classify_level=${1:basic}, topic={${2:topic}})",
+      "def_slotted_exemplar(:${3:name},",
+      "\t{",
+      "\t\t{:${4:slot}, _unset}",
+      "\t},",
+      "\t{:${5:parent}})",
+      "$"
+    ]
+  },
+  "Mixin": {
+    "prefix": "mixin",
+    "body": [
+      "_pragma(classify_level=${1:basic}, topic={${2:topic}})",
+      "def_mixin(:${3:name})",
+      "$"
+    ]
+  },
+  "If": {
+    "prefix": "if",
+    "body": ["_if ${1:condition}", "_then", "\t$0", "_endif"]
+  },
+  "Loop": {
+    "prefix": "loop",
+    "body": ["_for ${1:item} _over ${2:collection}.elements()", "_loop", "\t$0", "_endloop"]
+  },
+  "Block": {
+    "prefix": "block",
+    "body": ["_block", "\t$0", "_endblock", "$"]
+  },
+  "Proc": {
+    "prefix": "proc",
+    "body": ["_proc @${1:name}(${2:args})", "\t$0", "_endproc"]
+  },
+  "Try": {
+    "prefix": "try",
+    "body": ["_try", "\t$1", "_when error", "\t$0", "_endtry"]
+  },
+  "Protect": {
+    "prefix": "protect",
+    "body": ["_protect", "\t$1", "_protection", "\t$0", "_endprotect"]
+  }
+}

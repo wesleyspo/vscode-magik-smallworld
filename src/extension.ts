@@ -1,0 +1,155 @@
+import * as vscode from "vscode";
+import { readConfig } from "./config";
+import { methodRanges } from "./language/blockDetector";
+import { WorkspaceIndexer } from "./indexer/workspaceIndexer";
+import { MagikDebugAdapterFactory, MagikDebugConfigurationProvider } from "./debug/inlineDebugAdapter";
+import { registerLanguageProviders } from "./providers/languageProviders";
+import { SessionManager } from "./sessions/sessionManager";
+import { MagikTransmitter } from "./sessions/transmitter";
+import type { SessionProfile } from "./sessions/types";
+import { ClassBrowserTreeProvider } from "./ui/classBrowserTree";
+import { MethodFinderController } from "./ui/methodFinder";
+import { MagikStatusBar, SessionsTreeProvider } from "./ui/sessionsTree";
+
+export async function activate(context: vscode.ExtensionContext): Promise<void> {
+  const indexer = new WorkspaceIndexer();
+  const sessions = new SessionManager();
+  const transmitter = new MagikTransmitter(sessions, indexer);
+  const diagnostics = vscode.languages.createDiagnosticCollection("magik");
+  const sessionsTree = new SessionsTreeProvider(sessions);
+  const classBrowser = new ClassBrowserTreeProvider(indexer);
+  const methodFinder = new MethodFinderController(indexer, sessions);
+  const statusBar = new MagikStatusBar(sessions);
+
+  context.subscriptions.push(diagnostics, statusBar);
+  registerLanguageProviders(context, indexer, diagnostics);
+
+  vscode.window.registerTreeDataProvider("magik.sessions", sessionsTree);
+  vscode.window.registerTreeDataProvider("magik.classBrowser", classBrowser);
+
+  context.subscriptions.push(
+    vscode.debug.registerDebugAdapterDescriptorFactory("magik", new MagikDebugAdapterFactory(sessions)),
+    vscode.debug.registerDebugConfigurationProvider("magik", new MagikDebugConfigurationProvider()),
+  );
+
+  const reindex = async (): Promise<void> => {
+    const config = readConfig();
+    const roots = [...(vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath), ...config.productPaths];
+    indexer.indexRoots({ roots, exclude: config.indexExclude });
+    classBrowser.refresh();
+  };
+
+  await reindex();
+
+  const pickProfile = async (): Promise<SessionProfile | undefined> => {
+    const config = readConfig();
+    if (config.sessionProfiles.length === 0) {
+      const open = "Open Settings";
+      const choice = await vscode.window.showWarningMessage("No magik.sessionProfiles configured.", open);
+      if (choice === open) {
+        await vscode.commands.executeCommand("workbench.action.openSettings", "magik.sessionProfiles");
+      }
+      return undefined;
+    }
+    if (config.defaultSessionProfile) {
+      const preferred = config.sessionProfiles.find((profile) => profile.name === config.defaultSessionProfile);
+      if (preferred) {
+        return preferred;
+      }
+    }
+    const picked = await vscode.window.showQuickPick(
+      config.sessionProfiles.map((profile) => ({ label: profile.name, description: profile.kind ?? "alias", profile })),
+      { title: "Start Magik session" },
+    );
+    return picked?.profile;
+  };
+
+  const register = (command: string, callback: (...args: unknown[]) => unknown): void => {
+    context.subscriptions.push(vscode.commands.registerCommand(command, callback));
+  };
+
+  register("magik.startSession", async () => {
+    const profile = await pickProfile();
+    if (profile) {
+      await sessions.start(profile);
+    }
+  });
+  register("magik.stopSession", (id?: unknown) => sessions.stop(typeof id === "string" ? id : undefined));
+  register("magik.restartSession", async (id?: unknown) => {
+    await sessions.restart(typeof id === "string" ? id : undefined);
+  });
+  register("magik.selectActiveSession", async (id?: unknown) => {
+    if (typeof id === "string") {
+      sessions.setActive(id);
+      sessions.focus(id);
+      return;
+    }
+    const picked = await vscode.window.showQuickPick(
+      sessions.list().map((session) => ({ label: session.name, description: session.status, id: session.id })),
+      { title: "Active Magik session" },
+    );
+    if (picked) {
+      sessions.setActive(picked.id);
+      sessions.focus(picked.id);
+    }
+  });
+  register("magik.focusSession", () => sessions.focus());
+  register("magik.openSessionSettings", () => vscode.commands.executeCommand("workbench.action.openSettings", "magik.sessionProfiles"));
+  register("magik.transmitMethod", () => transmitter.transmitMethod());
+  register("magik.transmitRegion", () => transmitter.transmitRegion());
+  register("magik.transmitBuffer", () => transmitter.transmitBuffer());
+  register("magik.loadFile", () => transmitter.loadFile());
+  register("magik.loadModule", () => transmitter.loadModule());
+  register("magik.interruptSession", () => sessions.interrupt());
+  register("magik.inspectSymbol", () => transmitter.inspectSymbol());
+  register("magik.showTraceback", () => transmitter.showTraceback());
+  register("magik.traceMethod", () => transmitter.traceMethod(true));
+  register("magik.untraceMethod", () => transmitter.traceMethod(false));
+  register("magik.methodFinder", async () => {
+    const editor = vscode.window.activeTextEditor;
+    const word = editor?.document.getWordRangeAtPosition(editor.selection.active);
+    await methodFinder.search(word && editor ? editor.document.getText(word) : "");
+  });
+  register("magik.openMethodFinderPanel", () => methodFinder.openPanel());
+  register("magik.reindexWorkspace", async () => {
+    await reindex();
+    void vscode.window.showInformationMessage("Magik workspace index refreshed.");
+  });
+  register("magik.goToDefinition", () => vscode.commands.executeCommand("editor.action.revealDefinition"));
+  register("magik.nextMethod", () => jumpMethod(1));
+  register("magik.previousMethod", () => jumpMethod(-1));
+  register("magik.toggleEmacsKeybindings", async () => {
+    const config = vscode.workspace.getConfiguration("magik");
+    const enabled = config.get<boolean>("emacsKeybindings.enabled", true);
+    await config.update("emacsKeybindings.enabled", !enabled, vscode.ConfigurationTarget.Global);
+  });
+
+  context.subscriptions.push(
+    vscode.workspace.onDidSaveTextDocument((document) => {
+      if (document.languageId === "magik" || document.fileName.endsWith("module.def") || document.fileName.endsWith("product.def")) {
+        void reindex();
+      }
+    }),
+  );
+}
+
+export function deactivate(): void {
+  // Sessions are owned by VS Code terminals and shut down with the window.
+}
+
+function jumpMethod(direction: 1 | -1): void {
+  const editor = vscode.window.activeTextEditor;
+  if (!editor) {
+    return;
+  }
+  const ranges = methodRanges(editor.document.getText());
+  const line = editor.selection.active.line + 1;
+  const target =
+    direction === 1 ? ranges.find((range) => range.startLine > line) : [...ranges].reverse().find((range) => range.startLine < line);
+  if (!target) {
+    return;
+  }
+  const position = new vscode.Position(target.startLine - 1, 0);
+  editor.selection = new vscode.Selection(position, position);
+  editor.revealRange(new vscode.Range(position, position));
+}

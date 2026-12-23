@@ -1,0 +1,750 @@
+{
+  "name": "vscode-magik-smallworld",
+  "displayName": "Magik Smallworld",
+  "description": "GE Smallworld Magik language support: live GIS sessions, method compilation, Method Finder, debugging, class browser, and Emacs-grade workflow.",
+  "version": "1.0.0",
+  "publisher": "wesleyspo",
+  "license": "MIT",
+  "author": {
+    "name": "Wesley de Oliveira"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wesleyspo/vscode-magik-smallworld.git"
+  },
+  "homepage": "https://github.com/wesleyspo/vscode-magik-smallworld#readme",
+  "bugs": {
+    "url": "https://github.com/wesleyspo/vscode-magik-smallworld/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Debuggers",
+    "Snippets",
+    "Formatters",
+    "Linters"
+  ],
+  "keywords": [
+    "magik",
+    "smallworld",
+    "ge",
+    "gis",
+    "method finder",
+    "class browser",
+    "emacs"
+  ],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0B3D4A",
+    "theme": "dark"
+  },
+  "activationEvents": [
+    "onLanguage:magik",
+    "onLanguage:magik-module",
+    "onLanguage:magik-product",
+    "onLanguage:magik-load-list",
+    "onLanguage:magik-aliases",
+    "onView:magik.sessions",
+    "onView:magik.classBrowser",
+    "onDebugResolve:magik",
+    "workspaceContains:**/*.magik",
+    "workspaceContains:**/module.def"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "magik",
+        "aliases": [
+          "Magik",
+          "Smallworld Magik"
+        ],
+        "extensions": [
+          ".magik"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "magik-module",
+        "aliases": [
+          "Magik Module"
+        ],
+        "filenames": [
+          "module.def"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "magik-product",
+        "aliases": [
+          "Magik Product"
+        ],
+        "filenames": [
+          "product.def"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "magik-load-list",
+        "aliases": [
+          "Magik Load List"
+        ],
+        "filenames": [
+          "load_list.txt"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "magik-aliases",
+        "aliases": [
+          "GIS Aliases"
+        ],
+        "filenames": [
+          "gis_aliases"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "magik",
+        "scopeName": "source.magik",
+        "path": "./syntaxes/magik.tmLanguage.json"
+      },
+      {
+        "language": "magik-module",
+        "scopeName": "source.magik.module",
+        "path": "./syntaxes/magik-def.tmLanguage.json"
+      },
+      {
+        "language": "magik-product",
+        "scopeName": "source.magik.product",
+        "path": "./syntaxes/magik-def.tmLanguage.json"
+      },
+      {
+        "language": "magik-load-list",
+        "scopeName": "source.magik.loadlist",
+        "path": "./syntaxes/magik-loadlist.tmLanguage.json"
+      },
+      {
+        "language": "magik-aliases",
+        "scopeName": "source.magik.aliases",
+        "path": "./syntaxes/magik-def.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "magik",
+        "path": "./snippets/magik.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "magik",
+          "title": "Magik",
+          "icon": "images/activity-magik.svg"
+        }
+      ]
+    },
+    "views": {
+      "magik": [
+        {
+          "id": "magik.sessions",
+          "name": "Sessions",
+          "icon": "images/activity-magik.svg"
+        },
+        {
+          "id": "magik.classBrowser",
+          "name": "Class Browser",
+          "icon": "images/activity-magik.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "magik.sessions",
+        "contents": "No Magik sessions yet.\n[Start Session](command:magik.startSession)\n[Configure Profiles](command:magik.openSessionSettings)"
+      },
+      {
+        "view": "magik.classBrowser",
+        "contents": "Index Magik sources to browse products, modules, exemplars, and methods.\n[Reindex Workspace](command:magik.reindexWorkspace)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "magik.startSession",
+        "title": "Magik: Start Session",
+        "category": "Magik",
+        "icon": "$(play)"
+      },
+      {
+        "command": "magik.stopSession",
+        "title": "Magik: Stop Session",
+        "category": "Magik",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "magik.restartSession",
+        "title": "Magik: Restart Session",
+        "category": "Magik",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "magik.selectActiveSession",
+        "title": "Magik: Select Active Session",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.focusSession",
+        "title": "Magik: Focus Active Session Terminal",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.openSessionSettings",
+        "title": "Magik: Open Session Profile Settings",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.transmitMethod",
+        "title": "Magik: Transmit Current Method / Block",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.transmitRegion",
+        "title": "Magik: Transmit Selection / Region",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.transmitBuffer",
+        "title": "Magik: Transmit Buffer",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.loadFile",
+        "title": "Magik: Load Current File",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.loadModule",
+        "title": "Magik: Load / Reload Module",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.interruptSession",
+        "title": "Magik: Interrupt Execution",
+        "category": "Magik",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "magik.inspectSymbol",
+        "title": "Magik: Inspect Symbol at Cursor",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.showTraceback",
+        "title": "Magik: Show Traceback",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.traceMethod",
+        "title": "Magik: Trace Method",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.untraceMethod",
+        "title": "Magik: Untrace Method",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.methodFinder",
+        "title": "Magik: Method Finder",
+        "category": "Magik",
+        "icon": "$(search)"
+      },
+      {
+        "command": "magik.openMethodFinderPanel",
+        "title": "Magik: Open Method Finder Panel",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.reindexWorkspace",
+        "title": "Magik: Reindex Workspace",
+        "category": "Magik",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "magik.goToDefinition",
+        "title": "Magik: Go to Definition",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.nextMethod",
+        "title": "Magik: Next Method",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.previousMethod",
+        "title": "Magik: Previous Method",
+        "category": "Magik"
+      },
+      {
+        "command": "magik.toggleEmacsKeybindings",
+        "title": "Magik: Toggle Emacs Keybindings",
+        "category": "Magik"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "magik.transmitMethod",
+          "when": "editorLangId == magik",
+          "group": "magik@1"
+        },
+        {
+          "command": "magik.transmitRegion",
+          "when": "editorLangId == magik && editorHasSelection",
+          "group": "magik@2"
+        },
+        {
+          "command": "magik.loadFile",
+          "when": "editorLangId == magik",
+          "group": "magik@3"
+        },
+        {
+          "command": "magik.methodFinder",
+          "when": "editorLangId == magik",
+          "group": "magik@4"
+        },
+        {
+          "command": "magik.inspectSymbol",
+          "when": "editorLangId == magik",
+          "group": "magik@5"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "magik.startSession",
+          "when": "view == magik.sessions",
+          "group": "navigation"
+        },
+        {
+          "command": "magik.reindexWorkspace",
+          "when": "view == magik.classBrowser",
+          "group": "navigation"
+        },
+        {
+          "command": "magik.methodFinder",
+          "when": "view == magik.classBrowser",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "magik.stopSession",
+          "when": "view == magik.sessions && viewItem == magikSession",
+          "group": "inline"
+        },
+        {
+          "command": "magik.restartSession",
+          "when": "view == magik.sessions && viewItem == magikSession",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "magik.transmitMethod",
+          "when": "editorLangId == magik"
+        },
+        {
+          "command": "magik.transmitRegion",
+          "when": "editorLangId == magik"
+        },
+        {
+          "command": "magik.loadFile",
+          "when": "editorLangId == magik"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "magik.transmitMethod",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && editorLangId == magik"
+      },
+      {
+        "command": "magik.transmitMethod",
+        "key": "f2 b",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.transmitRegion",
+        "key": "f2 r",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.loadFile",
+        "key": "f2 l",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.methodFinder",
+        "key": "f2 z",
+        "when": "config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.startSession",
+        "key": "f2 g",
+        "when": "config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.transmitBuffer",
+        "key": "f2 t",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.loadModule",
+        "key": "f2 m",
+        "when": "editorTextFocus && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.interruptSession",
+        "key": "f2 i",
+        "when": "config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.showTraceback",
+        "key": "f2 k",
+        "when": "config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.nextMethod",
+        "key": "f2 down",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "magik.previousMethod",
+        "key": "f2 up",
+        "when": "editorTextFocus && editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      },
+      {
+        "command": "-editor.action.rename",
+        "key": "f2",
+        "when": "editorLangId == magik && config.magik.emacsKeybindings.enabled"
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "magik"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "magik",
+        "label": "Magik",
+        "languages": [
+          "magik"
+        ],
+        "program": "./dist/debugAdapterMain.js",
+        "runtime": "node",
+        "configurationAttributes": {
+          "launch": {
+            "required": [],
+            "properties": {
+              "profile": {
+                "type": "string",
+                "description": "Name of the magik.sessionProfiles entry used to launch the session."
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Pause after the session prompt is ready.",
+                "default": false
+              }
+            }
+          },
+          "attach": {
+            "required": [],
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "description": "Optional Magik session id. Defaults to the active session."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "magik",
+            "request": "launch",
+            "name": "Launch Magik Session",
+            "profile": "",
+            "stopOnEntry": false
+          },
+          {
+            "type": "magik",
+            "request": "attach",
+            "name": "Attach to Active Magik Session"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Magik: Launch",
+            "description": "Launch a Magik session from a configured profile.",
+            "body": {
+              "type": "magik",
+              "request": "launch",
+              "name": "Launch Magik Session",
+              "profile": "${1:dev-open}",
+              "stopOnEntry": false
+            }
+          },
+          {
+            "label": "Magik: Attach",
+            "description": "Attach the debugger to the active Magik session.",
+            "body": {
+              "type": "magik",
+              "request": "attach",
+              "name": "Attach to Active Magik Session"
+            }
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Magik Smallworld",
+      "properties": {
+        "magik.smallworldGis": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the Smallworld GIS product root (SMALLWORLD_GIS). Used to locate runalias.exe, gis.exe, and sw_magik_* binaries."
+        },
+        "magik.productPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional Smallworld product directories to index for Method Finder and the Class Browser."
+        },
+        "magik.sessionProfiles": {
+          "type": "array",
+          "default": [],
+          "description": "Named Magik / GIS session launch profiles. Supports gis_aliases, Magik executables, and custom .bat/.cmd/.ps1/.sh launchers.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Display name of the session profile."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "alias",
+                  "executable",
+                  "custom"
+                ],
+                "default": "alias",
+                "description": "alias uses gis_aliases; executable launches a Magik binary; custom runs a launcher script or command."
+              },
+              "imageType": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed"
+                ],
+                "default": "closed",
+                "description": "Open images allow saving; closed images are typically read-only development images."
+              },
+              "aliasName": {
+                "type": "string",
+                "description": "gis_aliases stanza name, for example cambridge_db_open."
+              },
+              "aliasFile": {
+                "type": "string",
+                "description": "Path to the gis_aliases file."
+              },
+              "smallworldGis": {
+                "type": "string",
+                "description": "Override SMALLWORLD_GIS for this profile."
+              },
+              "environmentBat": {
+                "type": "string",
+                "description": "Optional environment.bat passed to runalias with -e."
+              },
+              "executable": {
+                "type": "string",
+                "enum": [
+                  "runalias",
+                  "gis",
+                  "sw_magik_win32",
+                  "sw_magik_motif",
+                  "custom"
+                ],
+                "default": "runalias"
+              },
+              "cli": {
+                "type": "boolean",
+                "default": true,
+                "description": "Pass -cli so the session starts a Magik console suitable for VS Code."
+              },
+              "extraArgs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "launcher": {
+                "type": "string",
+                "description": "Custom launcher script (.bat, .cmd, .ps1, .sh)."
+              },
+              "command": {
+                "type": "string",
+                "description": "Custom executable when kind is custom and launcher is not set."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working directory for the session process."
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Extra environment variables for the session process."
+              }
+            }
+          }
+        },
+        "magik.defaultSessionProfile": {
+          "type": "string",
+          "default": "",
+          "description": "Profile name started by Magik: Start Session when no profile is chosen."
+        },
+        "magik.emacsKeybindings.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Emacs-style F2 chord keybindings (F2 b, F2 r, F2 l, F2 z, F2 g)."
+        },
+        "magik.format.indentSize": {
+          "type": "number",
+          "default": 4,
+          "description": "Number of spaces (or tab width) used by the Magik formatter."
+        },
+        "magik.format.insertSpaces": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use spaces instead of tabs when formatting Magik."
+        },
+        "magik.format.dollarOnOwnLine": {
+          "type": "boolean",
+          "default": false,
+          "description": "Place the $ statement terminator on its own line."
+        },
+        "magik.diagnostics.missingDollar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a top-level Magik statement is missing a $ terminator."
+        },
+        "magik.diagnostics.missingPragma": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a _method is not preceded by a _pragma."
+        },
+        "magik.methodFinder.mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "workspace",
+            "live"
+          ],
+          "default": "auto",
+          "description": "auto merges live method_finder results with the workspace index when a live source is available."
+        },
+        "magik.methodFinder.host": {
+          "type": "string",
+          "default": "127.0.0.1",
+          "description": "Host of a live method_finder TCP endpoint."
+        },
+        "magik.methodFinder.port": {
+          "type": "number",
+          "default": 0,
+          "description": "TCP port of a live method_finder process. 0 disables the socket client."
+        },
+        "magik.methodFinder.maxResults": {
+          "type": "number",
+          "default": 200,
+          "description": "Maximum Method Finder results shown in QuickPick and the panel."
+        },
+        "magik.session.promptPattern": {
+          "type": "string",
+          "default": "Magik(?:SF)?>\\s*$",
+          "description": "Regular expression used to detect Magik prompts in session output."
+        },
+        "magik.session.historySize": {
+          "type": "number",
+          "default": 200,
+          "description": "Number of transmitted commands retained per session."
+        },
+        "magik.index.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/.git/**"
+          ],
+          "description": "Glob patterns excluded from Magik workspace indexing."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[magik]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "lint": "eslint src test --max-warnings=0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "vscode:prepublish": "npm run compile",
+    "check": "npm run compile && npm run lint && npm test && npm run package"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.1",
+    "@typescript-eslint/parser": "^8.18.1",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.17.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@vscode/debugadapter": "^1.68.0",
+    "@vscode/debugprotocol": "^1.68.0"
+  }
+}

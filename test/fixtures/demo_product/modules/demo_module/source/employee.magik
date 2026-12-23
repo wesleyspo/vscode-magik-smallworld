@@ -1,0 +1,44 @@
+#% text_encoding = iso8859_1
+_package sw
+
+## Employee exemplar used by unit tests.
+_pragma(classify_level=basic, topic={demo, hr}, usage={external})
+def_slotted_exemplar(:employee,
+	{
+		{:name, _unset},
+		{:salary, 0}
+	},
+	{:person})
+$
+
+_pragma(classify_level=basic, topic={demo})
+_method employee.new(name, salary)
+	_return _clone.init(name, salary)
+_endmethod
+$
+
+_pragma(classify_level=restricted, topic={demo})
+_private _method employee.init(name, salary)
+	_super.init(name)
+	.name << name
+	.salary << salary
+	_return _self
+_endmethod
+$
+
+_pragma(classify_level=basic, topic={demo})
+_method employee.display()
+	_if .salary > 0
+	_then
+		write(.name)
+	_else
+		write("unset")
+	_endif
+_endmethod
+$
+
+employee.define_shared_constant(:default_salary, 0, :public)
+$
+
+employee.define_slot_access(:name, :readable, :writable)
+$

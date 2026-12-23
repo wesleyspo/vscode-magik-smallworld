@@ -1,0 +1,37 @@
+{
+  "comments": {
+    "lineComment": "#"
+  },
+  "brackets": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"]
+  ],
+  "autoClosingPairs": [
+    { "open": "{", "close": "}" },
+    { "open": "[", "close": "]" },
+    { "open": "(", "close": ")" },
+    { "open": "\"", "close": "\"", "notIn": ["string"] },
+    { "open": "'", "close": "'", "notIn": ["string", "comment"] },
+    { "open": "|", "close": "|", "notIn": ["string", "comment"] }
+  ],
+  "surroundingPairs": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+    ["\"", "\""],
+    ["'", "'"],
+    ["|", "|"]
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*(_method|_proc|_block|_if|_loop|_try|_protect|_catch|_lock|_pragma\\()",
+      "end": "^\\s*(_endmethod|_endproc|_endblock|_endif|_endloop|_endtry|_endprotect|_endcatch|_endlock)\\b"
+    }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(_method|_proc|_block|_if|_elif|_else|_then|_loop|_try|_when|_catch|_protect|_protection|_lock|_handling|_with|_finally)\\b.*$",
+    "decreaseIndentPattern": "^\\s*(_endmethod|_endproc|_endblock|_endif|_elif|_else|_endloop|_endtry|_when|_endcatch|_endprotect|_protection|_endlock|_handling)\\b.*$"
+  },
+  "wordPattern": "(_?[A-Za-z!][\\w!?]*)|(:\\|[^|]+\\|)|(:[A-Za-z_][\\w!?]*)"
+}

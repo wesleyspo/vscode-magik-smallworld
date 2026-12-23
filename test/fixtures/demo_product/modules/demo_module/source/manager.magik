@@ -1,0 +1,19 @@
+_package sw
+
+_pragma(classify_level=advanced, topic={demo})
+def_slotted_exemplar(:manager,
+	{
+		{:reports, _unset}
+	},
+	{:employee})
+$
+
+_pragma(classify_level=advanced, topic={demo})
+_method manager.add_report(person)
+	.reports.add(person)
+_endmethod
+$
+
+_pragma(classify_level=basic, topic={demo})
+def_mixin(:named_mixin)
+$
